@@ -1,6 +1,7 @@
 # Chạy test E2E Playwright cho một môi trường.
 # - global-setup.ts seed 5 user (tests/fixtures/users.ts) vào Supabase của môi trường đó,
 #   đăng nhập bằng email/mật khẩu rồi lưu session; không cần đăng nhập Google.
+# - Không bao giờ chạy trên prod: chỉ dev, stg, test (chặn cả ở workflow và global-setup.ts).
 # - Secret lấy từ Doppler theo hậu tố môi trường, ví dụ với dev:
 #     SUPABASE_URL_DEV, SUPABASE_SERVICE_ROLE_KEY_DEV, E2E_APP_URL_DEV, E2E_USER_PASSWORD_DEV
 name: playwright-e2e
@@ -34,6 +35,14 @@ jobs:
       E2E_ENV: ${{ inputs.environment }}
 
     steps:
+      - name: Block prod
+        working-directory: ${{ github.workspace }}
+        run: |
+          case "$E2E_ENV" in
+            dev|stg|test) echo "Chạy E2E trên $E2E_ENV" ;;
+            *) echo "::error::Không được chạy E2E trên '$E2E_ENV' (chỉ dev, stg, test)"; exit 1 ;;
+          esac
+
       - name: Checkout code
         uses: actions/checkout@v7
 
