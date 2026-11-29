@@ -36,3 +36,4 @@
 2026_11_13_23_11_50: Workflow supabase-ids chạy mỗi ngày và gọi /auth/v1/authorize của 4 project Supabase
 2026_11_29_10_56_46: Thêm test E2E Playwright với 5 user Supabase mỗi môi trường và workflow playwright-e2e, chặn chạy trên prod
 2026_11_29_10_59_38: Thêm AGENTS.md hướng dẫn agent, thêm mã Terraform Azure (đang comment, chưa dùng)
+2026_11_29_11_21_45: Tắt workflow terraform-azure (đổi tên thành .disabled) để không còn báo lỗi workflow không hợp lệ
