@@ -7,7 +7,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 
 | Thư mục | Nội dung |
 |---|---|
-| `code/infra/terraform/<module>` | Mỗi module Terraform một thư mục: `hookdeck`, `neon`, `supabase`, `azure` (đang comment, chưa dùng), `xxxx` (mẫu để copy, không chạy) |
+| `code/infra/terraform/<module>` | Mỗi module Terraform một thư mục: `hookdeck`, `neon`, `supabase`, `azure` (đang comment, chưa dùng; workflow tắt bằng tên `terraform-azure.yml.disabled`), `xxxx` (mẫu để copy, không chạy) |
 | `.github/workflows/terraform.yml` | Workflow dùng chung: plan khi có PR vào `dev`/`stg`/`main`, apply khi push `main` |
 | `.github/workflows/terraform-<module>.yml` | Workflow của từng module, chỉ gọi `terraform.yml` |
 | `.github/workflows/supabase-ids.yml` | Chạy mỗi ngày: xem Project ID và ping `/auth/v1/authorize` để Supabase Free không bị tạm dừng |
@@ -89,4 +89,5 @@ Chi tiết trong `docs/note/2026_11_13_22_43_55_441769.md`:
 
 - State lưu trên Terraform Cloud (org `nghia-vip-pro`), workspace chạy chế độ Local.
 - Module mới: copy `code/infra/terraform/xxxx`, thêm `terraform-<module>.yml` gọi `terraform.yml`.
+- Tắt workflow của module chưa dùng: đổi đuôi thành `.yml.disabled`. Không comment toàn bộ file `.yml` (GitHub báo workflow không hợp lệ và fail ở mỗi lần push).
 - Biến khai báo trong `variables.tf` sẽ được `doppler-tf-env.sh` lấy từ Doppler cùng tên.
