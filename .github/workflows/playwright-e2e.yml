@@ -60,16 +60,21 @@ jobs:
               missing=1
               continue
             fi
-            case "$name" in *KEY|*PASSWORD) echo "::add-mask::$value" ;; esac
+            case "$name" in
+              *KEY|*PASSWORD) echo "::add-mask::$value" ;;
+              *) ;;
+            esac
             echo "$name=$value" >> "$GITHUB_ENV"
           done
           exit $missing
 
+      # Không chạy lifecycle script của package (các package hiện tại không cần)
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
+      # Dùng đúng bản Playwright trong package-lock.json, không để npx tải bản khác
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run E2E tests
         run: npm run test:e2e

@@ -11,8 +11,8 @@
 // Biến môi trường cần có (CI lấy từ Doppler, local để trong tests/.env):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, E2E_USER_PASSWORD, E2E_APP_URL
 // Tuỳ chọn: E2E_EMAIL_DOMAIN, SUPABASE_STORAGE_KEY (khi dùng custom domain / storageKey riêng)
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { TEST_USERS } from './fixtures/users';
 

@@ -1,4 +1,4 @@
-import path from 'path';
+import path from 'node:path';
 
 // 5 user E2E, giống nhau ở mọi môi trường (mỗi môi trường là một project Supabase riêng).
 // Email không phải bí mật nên để trong repo; mật khẩu lấy từ E2E_USER_PASSWORD (Doppler).
