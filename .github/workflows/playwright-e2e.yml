@@ -1,0 +1,85 @@
+# Chạy test E2E Playwright cho một môi trường.
+# - global-setup.ts seed 5 user (tests/fixtures/users.ts) vào Supabase của môi trường đó,
+#   đăng nhập bằng email/mật khẩu rồi lưu session; không cần đăng nhập Google.
+# - Secret lấy từ Doppler theo hậu tố môi trường, ví dụ với dev:
+#     SUPABASE_URL_DEV, SUPABASE_SERVICE_ROLE_KEY_DEV, E2E_APP_URL_DEV, E2E_USER_PASSWORD_DEV
+name: playwright-e2e
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Môi trường chạy test
+        type: choice
+        options: [dev, stg, test]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-e2e-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: ./tests
+
+    env:
+      E2E_ENV: ${{ inputs.environment }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+
+      - name: Load E2E secrets from Doppler
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          suffix=$(echo "$E2E_ENV" | tr '[:lower:]' '[:upper:]')
+          missing=0
+          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY E2E_APP_URL E2E_USER_PASSWORD; do
+            value=$(doppler secrets get "${name}_${suffix}" --plain 2>/dev/null || true)
+            if [ -z "$value" ]; then
+              echo "::error::Doppler thiếu ${name}_${suffix}"
+              missing=1
+              continue
+            fi
+            case "$name" in *KEY|*PASSWORD) echo "::add-mask::$value" ;; esac
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          exit $missing
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      # Chỉ upload report; không upload playwright/.auth (chứa session).
+      # Trace có thể chứa token đăng nhập của user test, nên giữ ngắn ngày.
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ inputs.environment }}
+          path: tests/playwright-report/
+          retention-days: 7
