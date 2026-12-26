@@ -38,3 +38,5 @@
 2026_11_29_10_59_38: Thêm AGENTS.md hướng dẫn agent, thêm mã Terraform Azure (đang comment, chưa dùng)
 2026_11_29_11_21_45: Tắt workflow terraform-azure (đổi tên thành .disabled) để không còn báo lỗi workflow không hợp lệ
 2026_12_26_14_46_13: Rút gọn quy trình merge request: feature → main, Dependabot mở PR thẳng vào main
+2026_12_26_15_16_02: Workflow supabase-ids không phụ thuộc Terraform Cloud, chạy 2 lần mỗi ngày và đọc thêm database
+2026_12_26_15_16_02: Thêm migration dbmate cho service-feedback, chạy thử trong PR và tự chạy trên dev, test, stg
