@@ -2,14 +2,14 @@
 # Chạy dbmate trên một project Neon.
 #   bash scripts/db/migrate.sh <database> <env> <status|migrate|rollback>
 #   Ví dụ: bash scripts/db/migrate.sh service-feedback dev status
-# Migration ở code/db/<database>/migrations, project Neon tên <database>-<env>.
+# Migration ở database/migrations/<database>/migrations, project Neon tên <database>-<env>.
 # Địa chỉ kết nối lấy từ Neon API, không cần lưu thêm secret.
 # Cần: dbmate, jq, NEON_API_KEY (không có thì lấy từ Doppler).
 set -euo pipefail
 db="${1:?Thiếu database}" env="${2:?Thiếu env}" command="${3:?Thiếu lệnh}"
 case "$env" in dev|test|stg|prod) ;; *) echo "env phải là dev, test, stg, prod" >&2; exit 1 ;; esac
 case "$command" in status|migrate|rollback) ;; *) echo "Lệnh phải là status, migrate, rollback" >&2; exit 1 ;; esac
-dir="code/db/$db/migrations"
+dir="database/migrations/$db/migrations"
 [[ -d "$dir" ]] || { echo "Không có $dir" >&2; exit 1; }
 
 key="${NEON_API_KEY:-$(doppler secrets get NEON_API_KEY --plain)}"
