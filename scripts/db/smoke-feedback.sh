@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Gửi thử một góp ý thật qua Neon Data API trên DEV, như một khách chưa đăng nhập:
 #   xin token tạm của Supabase -> gửi góp ý -> thử đọc, sửa, xoá, giả danh (phải bị từ chối) -> dọn sạch.
+# Gọi thẳng Neon, rồi gọi qua Kong: GATEWAY_URL nếu có, không thì build Kong từ repo và chạy tạm (cần Docker).
 # Chỉ chạy trên dev. Cần: jq, psql, NEON_API_KEY và SUPABASE_ACCESS_TOKEN_DEV (không có thì lấy từ Doppler).
 set -euo pipefail
 source scripts/db/neon.sh
 marker="smoke-test $(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
 failed=0
+gateway="${GATEWAY_URL:-}"
 
 # --- Neon dev ---
 id=$(neon_project_id service-feedback-dev)
@@ -39,6 +41,7 @@ auth="https://$ref.supabase.co/auth/v1"
 
 user=""
 cleanup() {
+  docker rm -f feedback-smoke >/dev/null 2>&1 || true
   sql <<< "DELETE FROM feedback WHERE content = :'marker';" || echo "::warning::Chưa xoá được góp ý thử"
   if [[ -n "$user" ]]; then
     (umask 077; printf 'apikey: %s\nAuthorization: Bearer %s\n' "$service" "$service" > "$tmp/admin")
@@ -48,11 +51,12 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Gọi Data API rồi so mã HTTP. In request và response, địa chỉ API được che
+# Gọi API rồi so mã HTTP. In request và response, địa chỉ API được che
+base=$api
 call() {
   local title=$1 want=$2 method=$3 path=$4 body=${5:-} header=${6:-$tmp/guest} code
   code=$(curl -sS -o "$tmp/body" -w '%{http_code}' --max-time 30 -X "$method" -H "@$header" \
-    -H 'Content-Type: application/json' -H 'Prefer: return=minimal' ${body:+-d "$body"} "$api$path")
+    -H 'Content-Type: application/json' -H 'Prefer: return=minimal' ${body:+-d "$body"} "$base$path")
   echo
   echo "$title"
   echo "  > $method $path $body"
@@ -82,12 +86,36 @@ call "Đọc bảng migration" "$denied" GET /schema_migrations
 call "Token bị sửa" "400|401|403" POST /feedback "$content" "$tmp/fake"
 call "Không có token" "400|401" POST /feedback "$content" "$tmp/none"
 
+# --- Qua Kong ---
+if [[ -z "$gateway" ]]; then
+  gateway=http://localhost:10000
+  host=${api#https://}
+  host=${host%%/*}
+  mask "$host"
+  docker build -q -f docker/gateway/Dockerfile -t feedback-smoke . >/dev/null
+  DECK_NEON_FEEDBACK_HOST_DEV=$host docker run -d --name feedback-smoke -p 127.0.0.1:10000:10000 \
+    -e DECK_NEON_FEEDBACK_HOST_DEV -e DECK_NEON_FEEDBACK_HOST_STG=neon.invalid -e DECK_NEON_FEEDBACK_HOST_TEST=neon.invalid \
+    -e DECK_REQUEST_KONG_SECRET=smoke feedback-smoke >/dev/null
+fi
+# Chờ Kong khởi động (Render gói free ngủ khi không có ai gọi)
+for _ in $(seq 40); do
+  code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$gateway/favicon.ico") || true
+  [[ "$code" != 200 ]] || break
+  sleep 3
+done
+echo
+echo "Kong: $gateway, sẵn sàng: HTTP $code"
+base=$gateway
+call "Qua Kong: khách gửi góp ý" 201 POST /dev/feedback "$content"
+call "Qua Kong: không có token" "400|401" POST /dev/feedback "$content" "$tmp/none"
+call "Qua Kong: đọc góp ý, không có route" 404 GET /dev/feedback
+
 echo
 rows=$(sql <<< "SELECT count(*) || ' ' || min(user_id) || ' ' || max(user_id) FROM feedback WHERE content = :'marker';")
-if [[ "$rows" = "2 $user $user" ]]; then
-  echo "Trong Neon: đúng 2 góp ý, user_id khớp với khách. ĐẠT"
+if [[ "$rows" = "3 $user $user" ]]; then
+  echo "Trong Neon: đúng 3 góp ý, user_id khớp với khách. ĐẠT"
 else
-  echo "::error::Trong Neon phải có đúng 2 góp ý của khách, nhưng nhận: ${rows:-không có dòng nào}"
+  echo "::error::Trong Neon phải có đúng 3 góp ý của khách, nhưng nhận: ${rows:-không có dòng nào}"
   failed=1
 fi
 exit "$failed"

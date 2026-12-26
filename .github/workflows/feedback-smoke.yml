@@ -1,16 +1,20 @@
-# Gửi thử một góp ý thật trên DEV (Supabase + Neon Data API), xong thì xoá.
+# Gửi thử một góp ý thật trên DEV (Supabase + Neon Data API, gọi thẳng và gọi qua Kong), xong thì xoá.
 # Chạy sau mỗi lần db-migrate thành công trên main, khi sửa chính bước thử này, hoặc chạy tay.
 name: feedback-smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      gateway_url:
+        description: Địa chỉ Kong đang chạy thật. Để trống thì chạy Kong tạm từ repo
+        default: ""
   workflow_run:
     workflows: [db-migrate]
     types: [completed]
     branches: [main]
   pull_request:
     branches: [main]
-    paths: ["scripts/db/smoke-feedback.sh", ".github/workflows/feedback-smoke.yml"]
+    paths: ["scripts/db/smoke-feedback.sh", "gateway/kong.yaml", "docker/gateway/**", ".github/workflows/feedback-smoke.yml"]
 
 permissions:
   contents: read
@@ -28,4 +32,5 @@ jobs:
       - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
       - run: bash scripts/db/smoke-feedback.sh
         env:
+          GATEWAY_URL: ${{ inputs.gateway_url }}
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
