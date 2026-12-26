@@ -26,6 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
-      - run: bash scripts/db/smoke-feedback.sh
+      - run: bash scripts/db/debug-branch.sh
         env:
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
