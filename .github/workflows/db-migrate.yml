@@ -1,4 +1,4 @@
-# Migration database bằng dbmate (code/db/<database>/migrations).
+# Migration database bằng dbmate (database/migrations/<database>/migrations).
 # - PR: chạy thử up -> rollback -> up trên Postgres tạm, không đụng Neon.
 # - Merge vào main: chạy trên dev -> test -> stg. KHÔNG tự chạy prod.
 # - prod, xem trạng thái, rollback: chạy tay (Run workflow) sau khi đã thử trên stg.
@@ -7,10 +7,10 @@ name: db-migrate
 on:
   pull_request:
     branches: [main]
-    paths: ["code/db/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
+    paths: ["database/migrations/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
   push:
     branches: [main]
-    paths: ["code/db/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
+    paths: ["database/migrations/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
   workflow_dispatch:
     inputs:
       database:
@@ -42,6 +42,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
     steps:
       - uses: actions/checkout@v7
+      - run: bash scripts/db/check-names.sh
       - run: bash scripts/db/install-dbmate.sh "$RUNNER_TEMP/bin"
       - run: PATH="$RUNNER_TEMP/bin:$PATH" bash scripts/db/check.sh
         env:

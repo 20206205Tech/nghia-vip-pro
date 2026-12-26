@@ -40,3 +40,4 @@
 2026_12_26_14_46_13: Rút gọn quy trình merge request: feature → main, Dependabot mở PR thẳng vào main
 2026_12_26_15_16_02: Workflow supabase-ids không phụ thuộc Terraform Cloud, chạy 2 lần mỗi ngày và đọc thêm database
 2026_12_26_15_16_02: Thêm migration dbmate cho service-feedback, chạy thử trong PR và tự chạy trên dev, test, stg
+2026_12_26_15_33_01: Chuyển migration database sang thư mục database/migrations
