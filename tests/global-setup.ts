@@ -16,20 +16,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { assertNotProd } from './fixtures/allowed-env';
 import { TEST_USERS } from './fixtures/users';
-
-// Môi trường được phép chạy E2E (seed user, đăng nhập). prod không bao giờ nằm trong danh sách này.
-export const ALLOWED_E2E_ENVS = ['dev', 'stg', 'test'] as const;
-
-function assertNotProd(): string {
-  const env = (process.env.E2E_ENV ?? '').trim().toLowerCase();
-  if (!(ALLOWED_E2E_ENVS as readonly string[]).includes(env)) {
-    throw new Error(
-      `E2E_ENV="${process.env.E2E_ENV ?? ''}" không được phép. Chỉ chạy E2E trên: ${ALLOWED_E2E_ENVS.join(', ')} (không bao giờ prod).`,
-    );
-  }
-  return env;
-}
 
 const COOKIE_CHUNK_SIZE = 3180; // giống MAX_CHUNK_SIZE của @supabase/ssr
 const COOKIE_MAX_AGE = 400 * 24 * 60 * 60; // giống mặc định của @supabase/ssr

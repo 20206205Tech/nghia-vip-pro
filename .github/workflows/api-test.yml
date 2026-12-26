@@ -1,0 +1,50 @@
+# Thử thật API góp ý và cài đặt của user trên dev, test, stg (Supabase, Neon Data API, Kong), xong thì xoá dữ liệu thử.
+# Chạy sau mỗi lần db-migrate thành công trên main, khi sửa phần liên quan, hoặc chạy tay. Không chạy trên prod.
+name: api-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      gateway_url:
+        description: Địa chỉ Kong đang chạy thật. Để trống thì chạy Kong tạm từ repo
+        default: ""
+  workflow_run:
+    workflows: [db-migrate]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths: ["tests/api/**", "tests/fixtures/allowed-env.ts", "tests/playwright.api.config.ts", "tests/package*.json", "gateway/kong.yaml", "docker/gateway/**", ".github/workflows/api-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, test, stg]
+    concurrency:
+      group: api-test-${{ matrix.env }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+      # Test API không mở trình duyệt nên không cần cài trình duyệt của Playwright
+      - run: npm ci --ignore-scripts
+        working-directory: tests
+      - run: doppler run --only-secrets "NEON_API_KEY,SUPABASE_ACCESS_TOKEN_${E2E_ENV^^}" -- npm run test:api
+        working-directory: tests
+        env:
+          E2E_ENV: ${{ matrix.env }}
+          GATEWAY_URL: ${{ inputs.gateway_url }}
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

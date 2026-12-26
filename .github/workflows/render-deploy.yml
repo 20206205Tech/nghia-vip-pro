@@ -1,0 +1,27 @@
+# Đưa Kong lên Render khi cấu hình gateway đổi trên main, hoặc chạy tay.
+name: render-deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["gateway/kong.yaml", "docker/gateway/Dockerfile", "docker/gateway/start.sh", "scripts/render/**", ".github/workflows/render-deploy.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+      - run: bash scripts/render/deploy.sh
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

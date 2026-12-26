@@ -5,13 +5,15 @@
   "main": "index.js",
   "scripts": {
     "codegen": "node scripts/codegen.js",
-    "test:e2e": "playwright test -c playwright.e2e.config.ts"
+    "test:e2e": "playwright test -c playwright.e2e.config.ts",
+    "test:api": "playwright test -c playwright.api.config.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@playwright/test": "^1.65.1",
     "@supabase/supabase-js": "^2.119.2",
     "@types/node": "^26.6.11",

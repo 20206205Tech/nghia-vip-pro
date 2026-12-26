@@ -50,3 +50,16 @@
 2026_12_26_16_51_24: Cho web gửi góp ý qua Neon Data API bằng token Supabase
 2026_12_26_17_01_20: Tự bật Neon Data API trên dev, test, stg khi merge, dùng token đăng nhập của Supabase
 2026_12_26_17_16_02: Bật đăng nhập ẩn danh trên Supabase dev, test, stg để khách gửi được góp ý
+2026_12_26_17_30_00: Tự gửi thử góp ý trên dev sau mỗi lần migrate
+2026_12_26_17_35_06: Sửa lỗi gửi góp ý bị từ chối do thiếu quyền schema auth của Neon
+2026_12_26_17_49_14: Góp ý lấy mã user thẳng từ token, sửa lỗi gửi lúc được lúc không
+2026_12_26_17_59_13: Gửi góp ý qua Kong: /dev, /test, /stg
+2026_12_26_18_07_24: Tự deploy Kong lên Render qua Render API
+2026_12_26_18_14_26: Deploy Render: chờ được cả khi Render đang bận bản khác
+2026_12_26_18_26_34: Khoá action bên ngoài theo mã commit
+2026_12_26_18_33_25: Mở góp ý cho prod: đăng nhập ẩn danh và /prod/feedback
+2026_12_26_18_41_44: Bảng lưu cài đặt của user, chỉ user đã đăng nhập
+2026_12_26_18_41_44: Thêm project Neon service-user-setting lưu cài đặt của user
+2026_12_26_18_52_13: Quy tắc Sonar: PR phải 0 lỗi trước khi nhờ approve
+2026_12_26_18_55_57: Cài đặt của user qua Kong, và thử tự động cả hai API trên dev, test, stg
+2026_12_26_19_07_32: Test API góp ý và cài đặt của user bằng Playwright, thay script curl
