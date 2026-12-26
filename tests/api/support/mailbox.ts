@@ -13,7 +13,9 @@ export function createMailbox(env: string) {
   const [name, domain] = user.split('@');
   const address = `${name}+test${randomBytes(6).toString('hex')}@${domain}`;
   mask(address, user, pass);
+  let lastUid = 0;
 
+  /** Thư mới tới sau lần đọc trước. */
   async function waitForMail(timeoutMs = 60_000) {
     const client = new ImapFlow({ host: 'imap.gmail.com', port: 993, secure: true, auth: { user, pass }, logger: false });
     await client.connect();
@@ -24,10 +26,11 @@ export function createMailbox(env: string) {
       while (Date.now() < deadline) {
         await client.mailboxOpen(all, { readOnly: true });
         const found = await client.search({ to: address }, { uid: true });
-        const uid = found ? found.at(-1) : undefined;
+        const uid = found ? found.find((id) => id > lastUid) : undefined;
         const message = uid ? await client.fetchOne(String(uid), { source: true }, { uid: true }) : undefined;
         const source = message ? message.source : undefined;
-        if (source) {
+        if (uid && source) {
+          lastUid = uid;
           const mail = await simpleParser(source);
           return { subject: mail.subject ?? '', html: mail.html || '' };
         }
