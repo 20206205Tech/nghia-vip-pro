@@ -17,10 +17,14 @@ neon() {
   curl -sSf --retry 3 --max-time 30 -H "@$tmp/neon" -H 'Accept: application/json' "https://console.neon.tech/api/v2$path"
 }
 
-# In ra ID của project Neon theo tên
+# In ra ID của project Neon theo tên. Chưa có thì chờ tối đa 5 phút: Terraform có thể đang tạo ở workflow chạy cùng lúc
 neon_project_id() {
   local name=$1 id
-  id=$(neon "/projects?org_id=$org&limit=100&search=$name" | jq -r --arg name "$name" '[.projects[] | select(.name == $name) | .id] | if length == 1 then .[0] else empty end')
+  for _ in $(seq 30); do
+    id=$(neon "/projects?org_id=$org&limit=100&search=$name" | jq -r --arg name "$name" '[.projects[] | select(.name == $name) | .id] | if length == 1 then .[0] else empty end') || return 1
+    [[ -z "$id" ]] || break
+    sleep "${RETRY_WAIT:-10}"
+  done
   [[ -n "$id" ]] || { echo "Không tìm thấy đúng một project Neon tên $name" >&2; return 1; }
   echo "$id"
 }
