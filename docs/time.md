@@ -41,3 +41,4 @@
 2026_12_26_15_16_02: Workflow supabase-ids không phụ thuộc Terraform Cloud, chạy 2 lần mỗi ngày và đọc thêm database
 2026_12_26_15_16_02: Thêm migration dbmate cho service-feedback, chạy thử trong PR và tự chạy trên dev, test, stg
 2026_12_26_15_33_01: Chuyển migration database sang thư mục database/migrations
+2026_12_26_15_50_14: Thêm cấu hình Kong API Gateway: soạn bằng curl trên Kong tạm, Kong tự sinh file YAML

@@ -1,23 +1,60 @@
 _format_version: "3.0"
 plugins:
 - config:
-    echo_downstream: true
-    generator: uuid#counter
-    header_name: request-id
-  name: correlation-id
-- config:
-    add:
-      headers:
-      - Request-Kong-Secret:${{ env "DECK_REQUEST_KONG_SECRET" }}
-    remove:
-      headers:
-      - Request-Kong-Secret
-  name: request-transformer
-- config:
+    allow: []
     deny:
     - Assetnote
     - python-httpx
     - CMS-Checker
     - BadBot/1.0
     - .*Scrapy.*
+  enabled: true
   name: bot-detection
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+- config:
+    echo_downstream: true
+    generator: uuid#counter
+    header_name: request-id
+  enabled: true
+  name: correlation-id
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+- config:
+    add:
+      body: []
+      headers:
+      - Request-Kong-Secret:${{ env "DECK_REQUEST_KONG_SECRET" }}
+      querystring: []
+    append:
+      body: []
+      headers: []
+      querystring: []
+    http_method: null
+    remove:
+      body: []
+      headers:
+      - Request-Kong-Secret
+      querystring: []
+    rename:
+      body: []
+      headers: []
+      querystring: []
+    replace:
+      body: []
+      headers: []
+      querystring: []
+      uri: null
+  enabled: true
+  name: request-transformer
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
