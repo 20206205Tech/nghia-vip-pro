@@ -4,14 +4,14 @@ updates:
   - package-ecosystem: "terraform"
     directories:
       - "/code/infra/terraform/*"
-    target-branch: "dev" # đi theo luồng dev -> stg -> main
+    target-branch: "main"
     schedule:
       interval: "weekly"
 
   # Các action dùng trong .github/workflows/*.yml
   - package-ecosystem: "github-actions"
     directory: "/"
-    target-branch: "dev"
+    target-branch: "main"
     schedule:
       interval: "weekly"
     groups:
