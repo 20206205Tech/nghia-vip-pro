@@ -27,7 +27,6 @@ plugins:
   - http
   - https
 - config:
-    allow_origin_absent: true
     credentials: false
     exposed_headers: null
     headers:
