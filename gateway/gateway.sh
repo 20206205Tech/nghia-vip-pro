@@ -7,6 +7,7 @@
 #   bash gateway/gateway.sh save    Xuất cấu hình ra kong.yaml, tắt Kong tạm
 #   bash gateway/gateway.sh stop    Tắt Kong tạm, bỏ thay đổi chưa lưu
 #   bash gateway/gateway.sh check   Kiểm tra kong.yaml (CI chạy lệnh này)
+#   bash gateway/gateway.sh scan    Chỉ tìm bí mật ghi thẳng trong kong.yaml, không cần Docker
 #
 # Bí mật: khi soạn, gõ giá trị giả local-secret-DECK_<TEN> (ví dụ local-secret-DECK_REQUEST_KONG_SECRET).
 # Lệnh save đổi nó thành ${{ env "DECK_<TEN>" }}; giá trị thật để trong Doppler.
@@ -29,6 +30,34 @@ not_empty() {
   local path=$1
   grep -qE '^(services|routes|plugins|consumers|upstreams):' "$path" ||
     { echo "$path không có cấu hình nào, dừng lại" >&2; exit 1; }
+}
+
+# Chặn giá trị bí mật ghi thẳng trong YAML. Chỉ in số dòng và tên trường, không in giá trị.
+# Bắt theo tên trường / tên header hay gặp, không bắt được mọi trường hợp.
+no_secrets() {
+  local path=$1
+  awk '
+    function is_secret(name) {
+      name = tolower(name); gsub(/-/, "_", name)
+      return name ~ /^(key|token|cookie)$/ || name ~ /(secret|password|passwd|authorization|private_key|api_?key|aws_key|_token|auth_token)$/
+    }
+    function report(name) { printf "dòng %d: %s\n", NR, name; bad = 1 }
+    /\$\{\{ env "DECK_[A-Z0-9_]+" \}\}/ || /\{vault:\/\// { next }
+    /:\/\/[^\/@ ]*:[^\/@ ]+@/ { report("mật khẩu trong URL"); next }
+    {
+      line = $0
+      sub(/^[ ]*(- )*/, "", line); gsub(/["\047]/, "", line)
+      i = index(line, ":")
+      if (i == 0) next
+      name = substr(line, 1, i - 1); value = substr(line, i + 1)
+      gsub(/^[ ]+|[ ]+$/, "", value)
+      if (is_secret(name) && value !~ /^(null|true|false|\[\]|\{\}|)$/) report(name)
+    }
+    END { exit bad }
+  ' "$path" >&2 || {
+    echo "$path có vẻ chứa bí mật thật ở các dòng trên. Nhập giá trị giả local-secret-DECK_<TEN> trên Kong tạm rồi save lại." >&2
+    exit 1
+  }
 }
 
 start() {
@@ -55,11 +84,13 @@ case "${1:-}" in
     trap 'rm -f "$tmp"' EXIT
     dump > "$tmp"
     not_empty "$tmp"
+    no_secrets "$tmp"
     cat "$tmp" > "$file"
     stop
     git --no-pager diff --stat -- "$file"
     ;;
   check)
+    no_secrets "$file"
     trap stop EXIT
     start
     # Kong nhận file rồi xuất lại phải giống hệt: bắt lỗi YAML sai và file sửa tay
@@ -69,6 +100,7 @@ case "${1:-}" in
     fi
     echo "kong.yaml đạt"
     ;;
+  scan) no_secrets "${2:-$file}" ;;
   stop) stop ;;
-  *) sed -n '2,13p' "${BASH_SOURCE[0]}"; exit 1 ;;
+  *) sed -n '2,14p' "${BASH_SOURCE[0]}"; exit 1 ;;
 esac
