@@ -41,6 +41,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 ## SonarCloud
 
 - Dùng Automatic Analysis, cấu hình trong `.sonarcloud.properties`.
+- **Mỗi lần push lên PR, trước khi báo xong hoặc nhờ approve: chạy `bash scripts/sonar/issues.sh <số PR>`, phải ra `0 lỗi`.** Check SonarCloud màu xanh chưa đủ, nó vẫn xanh khi còn lỗi nhỏ. Còn lỗi thì sửa trong cùng PR; không sửa được thì ghi lý do trong PR và báo chủ repo.
 - Quality Gate phải pass trước khi merge. Sửa lỗi thật trước; chỉ thêm `sonar.exclusions` cho code chỉ chạy local (như `tests/scripts`, `tests/temp`) và ghi lý do.
 
 ## Thư mục `docs/`
