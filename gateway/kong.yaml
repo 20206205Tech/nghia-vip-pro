@@ -27,6 +27,14 @@ plugins:
   - http
   - https
 - config:
+    minute: 300
+    policy: local
+  name: rate-limiting
+- config:
+    allowed_payload_size: 10
+    require_content_length: false
+  name: request-size-limiting
+- config:
     add:
       body: []
       headers:
@@ -58,6 +66,15 @@ plugins:
   - grpcs
   - http
   - https
+routes:
+- name: block-favicon
+  paths:
+  - /favicon.ico
+  plugins:
+  - config:
+      message: No favicon
+      status_code: 200
+    name: request-termination
 services:
 - connect_timeout: 60000
   enabled: true

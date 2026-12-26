@@ -28,6 +28,15 @@ echo "khởi động sau $((SECONDS - start)) giây, đường dẫn không có 
 bot=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -A BadBot/1.0 http://localhost:12345/image-test)
 echo "bot: $bot"
 curl -s -o /dev/null -m 20 -D - http://localhost:12345/image-test | grep -i '^request-id:'
+# Giới hạn 300 lần/phút tính riêng cho từng IP
+remaining() { curl -s -o /dev/null -m 20 -D - -H "CF-Connecting-IP: $1" http://localhost:12345/image-test | tr -d '\r' | sed -nE 's/^ratelimit-remaining: //Ip'; }
+limits="$(remaining 203.0.113.1) $(remaining 203.0.113.1) $(remaining 203.0.113.2)"
+echo "lượt còn lại, IP 1 hai lần rồi IP 2: $limits"
+[[ "$limits" = "299 298 299" ]]
+big=$(head -c 11000000 /dev/zero | curl -s -o /dev/null -m 40 -w '%{http_code}' --data-binary @- http://localhost:12345/image-test) || true
+favicon=$(curl -s -o /dev/null -m 20 -w '%{http_code}' http://localhost:12345/favicon.ico)
+echo "gửi 11 MB: $big, favicon: $favicon"
+[[ "$big" = 413 && "$favicon" = 200 ]]
 # httpbin là dịch vụ bên ngoài, trả lại nguyên header nhận được: không được thấy bí mật của gateway.
 # httpbin lỗi thì chỉ cảnh báo, không làm hỏng PR.
 httpbin=$(curl -s -m 40 -o "$log" -w '%{http_code}' http://localhost:12345/api/httpbin/headers) || true
