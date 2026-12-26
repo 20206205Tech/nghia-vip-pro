@@ -71,9 +71,10 @@ jobs:
           export PATH="$RUNNER_TEMP/bin:$PATH"
           # Bật Data API (nếu chưa bật), chạy migration, rồi cho Data API đọc lại bảng
           migrate() {
-            bash scripts/db/data-api.sh "$1" "$2" enable
-            bash scripts/db/migrate.sh "$1" "$2" migrate
-            bash scripts/db/data-api.sh "$1" "$2" refresh
+            local db=$1 env=$2
+            bash scripts/db/data-api.sh "$db" "$env" enable
+            bash scripts/db/migrate.sh "$db" "$env" migrate
+            bash scripts/db/data-api.sh "$db" "$env" refresh
           }
           if [[ "$GITHUB_EVENT_NAME" = workflow_dispatch ]]; then
             if [[ "$COMMAND" = migrate ]]; then
