@@ -23,9 +23,9 @@ variable "projects" {
     "service-feedback-stg",
     "service-feedback-prod",
 
-    "service-setting-dev",
-    "service-setting-test",
-    "service-setting-stg",
-    "service-setting-prod",
+    "service-user-setting-dev",
+    "service-user-setting-test",
+    "service-user-setting-stg",
+    "service-user-setting-prod",
   ]
 }
