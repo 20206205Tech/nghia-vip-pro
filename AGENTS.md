@@ -13,6 +13,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 | `.github/workflows/supabase-ids.yml` | Chạy 2 lần mỗi ngày: ping auth và `select 1` để Supabase Free không bị tạm dừng. Tra project theo tên `nghia-vip-<env>`, không ghi Project ID trong mã |
 | `database/migrations/<database>` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
 | `.github/workflows/playwright-e2e.yml` | Chạy tay test E2E Playwright cho `dev`/`stg`/`test` |
+| `.github/workflows/gitleaks.yml` | Quét bí mật bị commit nhầm trong mọi PR và `main`. Báo đỏ thì phải đổi giá trị mới, xoá khỏi code là chưa đủ |
 | `gateway/kong.yaml` | Cấu hình Kong, nguồn duy nhất, do Kong sinh ra. Không sửa tay: `bash gateway/gateway.sh edit`, dùng curl hoặc Kong Manager, rồi `save`. `docker/gateway/docker-compose.yml` là Kong tạm để soạn; `docker/gateway/Dockerfile` là Kong chạy thật (Render), không cần database, bí mật lấy từ biến `DECK_*` |
 | `scripts/infra/terraform` | `doppler-tf-env.sh`: lấy secret từ Doppler thành `TF_VAR_*` |
 | `scripts/infra/telegram` | Script tạo topic Telegram |
