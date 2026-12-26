@@ -67,3 +67,4 @@
 2026_12_26_19_25_22: Trang motorbike gọi được đăng nhập, tiến độ, cài đặt và góp ý qua Kong
 2026_12_26_19_53_00: Che ID Supabase và Neon trong log Terraform
 2026_12_26_20_01_10: Rút gọn cấu hình Kong, chỉ ghi giá trị khác mặc định
+2026_12_26_21_45_13: Sửa tiêu đề thư xác nhận và đặt lại mật khẩu sang tiếng Việt (sai tên khoá Supabase)
