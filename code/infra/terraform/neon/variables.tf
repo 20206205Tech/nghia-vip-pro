@@ -16,10 +16,7 @@ variable "NEON_ORGANIZATION_ID" {
 variable "projects" {
   type        = list(string)
   description = "Danh sách tên các project Neon cần tạo"
-  default = [
-    "nghia-vip-pro-mot",
-    "nghia-vip-pro-hai",
-    "nghia-vip-pro-ba",
+  default = [ 
 
     "service-feedback-dev",
     "service-feedback-test",
