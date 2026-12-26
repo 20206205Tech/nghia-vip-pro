@@ -20,6 +20,11 @@ mask "$PGPASSWORD"
 # Mật khẩu đưa qua PGPASSWORD, không nằm trong tham số dòng lệnh
 sql() { psql -X -q -At -v ON_ERROR_STOP=1 -v marker="$marker" -d "$(sed -E 's#^([^:]+://[^:]+):[^@]+@#\1@#' <<< "$db_url")"; }
 
+sql <<'EOF'
+SELECT 'schema', nspname, pg_get_userbyid(nspowner), nspacl::text, has_schema_privilege('neondb_owner','auth','USAGE') owner_ok, has_schema_privilege('authenticated','auth','USAGE') auth_ok FROM pg_namespace WHERE nspname IN ('auth','public');
+SELECT 'func', p.oid::regprocedure, pg_get_userbyid(proowner), prosecdef, proacl::text, has_function_privilege('neondb_owner', p.oid, 'EXECUTE') FROM pg_proc p JOIN pg_namespace n ON n.oid = pronamespace WHERE nspname = 'auth';
+EOF
+exit 0
 # --- Supabase dev ---
 token="${SUPABASE_ACCESS_TOKEN_DEV:-$(doppler secrets get SUPABASE_ACCESS_TOKEN_DEV --plain)}"
 mask "$token"
