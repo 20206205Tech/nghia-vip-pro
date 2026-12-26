@@ -42,6 +42,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 3s --health-retries 20
     steps:
       - uses: actions/checkout@v7
+      - run: bash scripts/db/check-names.sh
       - run: bash scripts/db/install-dbmate.sh "$RUNNER_TEMP/bin"
       - run: PATH="$RUNNER_TEMP/bin:$PATH" bash scripts/db/check.sh
         env:
