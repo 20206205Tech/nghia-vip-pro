@@ -44,3 +44,4 @@
 2026_12_26_15_50_14: Thêm cấu hình Kong API Gateway: soạn bằng curl trên Kong tạm, Kong tự sinh file YAML
 2026_12_26_16_00_25: Bỏ thư mục migrations thừa, migration nằm ngay trong database/migrations/<database>
 2026_12_26_16_24_48: Thêm workflow gitleaks quét bí mật bị commit nhầm
+2026_12_26_16_28_30: gitleaks: PR chỉ quét commit của PR, main quét toàn bộ lịch sử
