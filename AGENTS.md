@@ -96,4 +96,5 @@ Chi tiết trong `docs/note/2026_11_13_22_43_55_441769.md`:
 - State lưu trên Terraform Cloud (org `nghia-vip-pro`), workspace chạy chế độ Local.
 - Module mới: copy `code/infra/terraform/xxxx`, thêm `terraform-<module>.yml` gọi `terraform.yml`.
 - Tắt workflow của module chưa dùng: đổi đuôi thành `.yml.disabled`. Không comment toàn bộ file `.yml` (GitHub báo workflow không hợp lệ và fail ở mỗi lần push).
+- Log Actions công khai: `mask-ids.sh` che ID tài nguyên trong plan / apply. Output chứa ID hoặc địa chỉ project phải có `sensitive = true`.
 - Biến khai báo trong `variables.tf` sẽ được `doppler-tf-env.sh` lấy từ Doppler cùng tên.

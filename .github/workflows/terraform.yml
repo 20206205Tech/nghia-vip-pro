@@ -29,6 +29,7 @@ jobs:
 
     defaults:
       run:
+        shell: bash # có pipefail: terraform lỗi thì bước vẫn đỏ dù qua bộ lọc
         working-directory: ./code/infra/terraform/${{ inputs.module }}
 
     env:
@@ -76,8 +77,8 @@ jobs:
         run: terraform validate
 
       - name: Terraform Plan
-        run: terraform plan -input=false
+        run: terraform plan -input=false 2>&1 | bash "$GITHUB_WORKSPACE/scripts/infra/terraform/mask-ids.sh"
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: terraform apply -auto-approve -input=false
+        run: terraform apply -auto-approve -input=false 2>&1 | bash "$GITHUB_WORKSPACE/scripts/infra/terraform/mask-ids.sh"
