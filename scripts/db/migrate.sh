@@ -12,25 +12,9 @@ case "$command" in status|migrate|rollback) ;; *) echo "Lệnh phải là status
 dir="database/migrations/$db"
 [[ -d "$dir" ]] || { echo "Không có $dir" >&2; exit 1; }
 
-key="${NEON_API_KEY:-$(doppler secrets get NEON_API_KEY --plain)}"
-org=$(sed -nE 's/.*"(org-[a-z0-9-]+)".*/\1/p' code/infra/terraform/neon/variables.tf)
-mask() {
-  local value=$1
-  [[ -z "${GITHUB_ACTIONS:-}" ]] || echo "::add-mask::$value"
-}
-mask "$key"
-
-header=$(mktemp)
-trap 'rm -f "$header"' EXIT
-printf 'Authorization: Bearer %s\n' "$key" > "$header"
-neon() {
-  local path=$1
-  curl -sSf --retry 3 --max-time 30 -H "@$header" -H 'Accept: application/json' "https://console.neon.tech/api/v2$path"
-}
-
+source scripts/db/neon.sh
 name="$db-$env"
-id=$(neon "/projects?org_id=$org&limit=100&search=$name" | jq -r --arg name "$name" '[.projects[] | select(.name == $name) | .id] | if length == 1 then .[0] else empty end')
-[[ -n "$id" ]] || { echo "Không tìm thấy đúng một project Neon tên $name" >&2; exit 1; }
+id=$(neon_project_id "$name")
 # Kết nối trực tiếp (không qua pooler): khoá --migration-lock cần giữ nguyên một phiên
 url=$(neon "/projects/$id/connection_uri?database_name=neondb&role_name=neondb_owner&pooled=false" | jq -r .uri)
 mask "$url"
