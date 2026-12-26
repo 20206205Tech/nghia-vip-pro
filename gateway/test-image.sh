@@ -28,6 +28,12 @@ echo "khởi động sau $((SECONDS - start)) giây, đường dẫn không có 
 bot=$(curl -s -o /dev/null -m 20 -w '%{http_code}' -A BadBot/1.0 http://localhost:12345/image-test)
 echo "bot: $bot"
 curl -s -o /dev/null -m 20 -D - http://localhost:12345/image-test | grep -i '^request-id:'
+# httpbin là dịch vụ bên ngoài, trả lại nguyên header nhận được: không được thấy bí mật của gateway.
+# httpbin lỗi thì chỉ cảnh báo, không làm hỏng PR.
+httpbin=$(curl -s -m 40 -o "$log" -w '%{http_code}' http://localhost:12345/api/httpbin/headers) || true
+echo "httpbin: $httpbin"
+if grep -qi -e "$secret" -e 'Request-Kong-Secret' "$log"; then echo "Lộ bí mật ra httpbin"; exit 1; fi
+if [[ "$httpbin" = 200 ]]; then grep '"Host"' "$log"; else echo "::warning::httpbin.org trả $httpbin, chưa kiểm tra được"; fi
 docker stats --no-stream --format 'RAM: {{.MemUsage}}' "$image"
 docker exec "$image" grep -q "Request-Kong-Secret:$secret" /tmp/kong.yaml
 if docker exec "$image" grep -qF '${{' /tmp/kong.yaml; then echo "Còn biến chưa điền"; exit 1; fi

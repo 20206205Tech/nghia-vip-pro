@@ -58,3 +58,37 @@ plugins:
   - grpcs
   - http
   - https
+services:
+- connect_timeout: 60000
+  host: httpbin-upstream
+  name: httpbin
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    name: request-transformer
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - name: httpbin_route
+    paths:
+    - /api/httpbin
+    protocols:
+    - http
+    - https
+    strip_path: true
+  write_timeout: 60000
+upstreams:
+- algorithm: round-robin
+  hash_fallback: none
+  hash_on: none
+  healthchecks:
+    threshold: 0
+  name: httpbin-upstream
+  slots: 10000
+  targets:
+  - target: httpbin.org:443
+    weight: 1
