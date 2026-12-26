@@ -1,4 +1,4 @@
-# Migration database bằng dbmate (database/migrations/<database>/migrations).
+# Migration database bằng dbmate (database/migrations/<database>).
 # - PR: chạy thử up -> rollback -> up trên Postgres tạm, không đụng Neon.
 # - Merge vào main: chạy trên dev -> test -> stg. KHÔNG tự chạy prod.
 # - prod, xem trạng thái, rollback: chạy tay (Run workflow) sau khi đã thử trên stg.

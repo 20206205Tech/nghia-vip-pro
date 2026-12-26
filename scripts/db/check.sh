@@ -11,8 +11,9 @@ case "$base" in
   *) echo "CHECK_DATABASE_URL phải là localhost" >&2; exit 1 ;;
 esac
 
-for dir in database/migrations/*/migrations; do
-  db=$(basename "$(dirname "$dir")")
+for dir in database/migrations/*/; do
+  dir="${dir%/}"
+  db=$(basename "$dir")
   echo "== $db"
   dup=$(find "$dir" -name '*.sql' -printf '%f\n' | cut -d_ -f1 | sort | uniq -d)
   [[ -z "$dup" ]] || { echo "::error::$db: trùng version $dup"; exit 1; }
