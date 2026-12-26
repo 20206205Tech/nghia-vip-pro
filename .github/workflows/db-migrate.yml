@@ -1,6 +1,6 @@
 # Migration database bằng dbmate (database/migrations/<database>).
 # - PR: chạy thử up -> rollback -> up trên Postgres tạm, không đụng Neon.
-# - Merge vào main: chạy trên dev -> test -> stg. KHÔNG tự chạy prod.
+# - Merge vào main: bật Neon Data API và chạy migration trên dev -> test -> stg. KHÔNG tự chạy prod.
 # - prod, xem trạng thái, rollback: chạy tay (Run workflow) sau khi đã thử trên stg.
 name: db-migrate
 
@@ -69,10 +69,20 @@ jobs:
           COMMAND: ${{ inputs.command }}
         run: |
           export PATH="$RUNNER_TEMP/bin:$PATH"
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            bash scripts/db/migrate.sh "$DATABASE" "$ENVIRONMENT" "$COMMAND"
+          # Bật Data API (nếu chưa bật), chạy migration, rồi cho Data API đọc lại bảng
+          migrate() {
+            bash scripts/db/data-api.sh "$1" "$2" enable
+            bash scripts/db/migrate.sh "$1" "$2" migrate
+            bash scripts/db/data-api.sh "$1" "$2" refresh
+          }
+          if [[ "$GITHUB_EVENT_NAME" = workflow_dispatch ]]; then
+            if [[ "$COMMAND" = migrate ]]; then
+              migrate "$DATABASE" "$ENVIRONMENT"
+            else
+              bash scripts/db/migrate.sh "$DATABASE" "$ENVIRONMENT" "$COMMAND"
+            fi
             exit
           fi
           for env in dev test stg; do
-            bash scripts/db/migrate.sh service-feedback "$env" migrate
+            migrate service-feedback "$env"
           done
