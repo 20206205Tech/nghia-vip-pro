@@ -9,7 +9,7 @@ trap 'docker rm -f "$image" >/dev/null 2>&1 || true; rm -f "$log"' EXIT
 docker build -q -f docker/gateway/Dockerfile -t "$image" .
 
 if docker run --rm "$image" > "$log" 2>&1; then echo "Thiếu bí mật mà vẫn chạy"; exit 1; fi
-grep 'Thiếu biến môi trường DECK_REQUEST_KONG_SECRET' "$log"
+grep 'Thiếu biến môi trường DECK_REQUEST_KONG_SECRET' "$log" || { cat "$log"; exit 1; }
 
 docker run -d --name "$image" -m 512m --cpus 0.1 -e PORT=12345 -e DECK_REQUEST_KONG_SECRET="$secret" \
   -p 127.0.0.1:12345:12345 "$image" >/dev/null

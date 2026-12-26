@@ -11,8 +11,8 @@ ENV KONG_DATABASE=off \
     KONG_PROXY_ACCESS_LOG=/dev/stdout \
     KONG_PROXY_ERROR_LOG=/dev/stderr
 
-COPY --chmod=0644 gateway/kong.yaml /gateway/kong.yaml
-COPY --chmod=0755 docker/gateway/start.sh /gateway/start.sh
+COPY gateway/kong.yaml /gateway/kong.yaml
+COPY docker/gateway/start.sh /gateway/start.sh
 
 USER kong
-ENTRYPOINT ["/gateway/start.sh"]
+ENTRYPOINT ["bash", "/gateway/start.sh"]
