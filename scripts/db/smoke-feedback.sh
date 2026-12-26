@@ -94,7 +94,7 @@ if [[ -z "$gateway" ]]; then
   mask "$host"
   docker build -q -f docker/gateway/Dockerfile -t feedback-smoke . >/dev/null
   DECK_NEON_FEEDBACK_HOST_DEV=$host docker run -d --name feedback-smoke -p 127.0.0.1:10000:10000 \
-    -e DECK_NEON_FEEDBACK_HOST_DEV -e DECK_NEON_FEEDBACK_HOST_STG=neon.invalid -e DECK_NEON_FEEDBACK_HOST_TEST=neon.invalid \
+    -e DECK_NEON_FEEDBACK_HOST_DEV -e DECK_NEON_FEEDBACK_HOST_PROD=neon.invalid -e DECK_NEON_FEEDBACK_HOST_STG=neon.invalid -e DECK_NEON_FEEDBACK_HOST_TEST=neon.invalid \
     -e DECK_REQUEST_KONG_SECRET=smoke feedback-smoke >/dev/null
 fi
 # Chờ Kong khởi động (Render gói free ngủ khi không có ai gọi)

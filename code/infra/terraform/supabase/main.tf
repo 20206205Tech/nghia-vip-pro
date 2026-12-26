@@ -71,7 +71,8 @@ module "stg" {
 }
 
 # ===== PROD (tài khoản A) =====
-# Chưa bật anonymous_sign_ins: cần có captcha trước, vì ai cũng tạo hàng loạt token tạm được
+# Khách chưa đăng nhập được gửi góp ý, không dùng captcha (chủ repo chọn).
+# Bị spam thì đặt anonymous_sign_ins = false: chỉ user đã đăng nhập gửi được
 module "prod" {
   source    = "./modules/project"
   providers = { supabase = supabase.prod }
@@ -82,6 +83,8 @@ module "prod" {
 
   site_url     = "https://20206205.tech/auth/callback"
   allowed_uris = [local.default_callback]
+
+  anonymous_sign_ins = true
 
   google_client_id     = var.GOOGLE_CLIENT_ID_PROD
   google_client_secret = var.GOOGLE_CLIENT_SECRET_PROD
