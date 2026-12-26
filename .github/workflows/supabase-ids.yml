@@ -1,6 +1,8 @@
 # Giữ 4 project Supabase Free có hoạt động để không bị tạm dừng, và báo lỗi khi có project ngừng chạy.
 # - Tự chạy 2 lần mỗi ngày (07:17 và 19:17 giờ Việt Nam, GitHub có thể chạy trễ vài giờ) hoặc chạy tay.
 # - Không dùng Terraform Cloud: trước đây lỗi `terraform init` làm lệnh ping không được chạy (10-14/12/2026).
+# - Không ghi Project ID trong mã: tra theo tên nghia-vip-<env> bằng SUPABASE_ACCESS_TOKEN_<ENV>
+#   trong Doppler, và che ID trong log. Tạo lại project thì không phải sửa file này.
 # - Chỉ đọc, không thay đổi gì trên Supabase.
 name: supabase-ids
 
@@ -16,91 +18,60 @@ concurrency:
   group: supabase-ids
   cancel-in-progress: false
 
-env:
-  # Project ID (project ref, không phải bí mật). Tạo lại project nào thì sửa ID ở đây,
-  # lấy bằng `terraform output project_refs` trong code/infra/terraform/supabase.
-  PROJECTS: |
-    dev rbvhroljcbattsialfvx
-    stg xezejkfevftcpzvbxfpr
-    test kaqvolyjxpqfcebuewjp
-    prod ayrdqylcbzilbjuueeyp
-
 jobs:
   supabase-ids:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      # Không cần secret, chạy trước để lỗi Doppler không chặn được bước này.
-      # Project hoạt động bình thường trả về 302 (chuyển sang Google).
-      - name: Ping Supabase auth
+      - name: Install Doppler CLI
+        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+
+      # Mỗi project: xem trạng thái, ping trang đăng nhập (bình thường trả về 302),
+      # rồi chạy `select 1` vì ping có thể không được tính là hoạt động của database.
+      - name: Ping Supabase projects
         env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           AUTH_REDIRECT_TO: https://20206205tech.github.io/auth-callback
         run: |
           failed=0
-          {
-            echo "## Ping /auth/v1/authorize"
-            echo
-            echo "| Môi trường | Project ID | HTTP |"
-            echo "|---|---|---|"
-          } >> "$GITHUB_STEP_SUMMARY"
-          while read -r env ref; do
-            [ -n "$ref" ] || continue
-            url="https://${ref}.supabase.co/auth/v1/authorize?provider=google&redirect_to=${AUTH_REDIRECT_TO}"
-            for attempt in 1 2 3; do
-              code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)
-              [ "$code" = "302" ] && break
-              [ "$attempt" = 3 ] || sleep 10
-            done
-            echo "$env $ref -> $code"
-            echo "| $env | \`$ref\` | $code |" >> "$GITHUB_STEP_SUMMARY"
-            [ "$code" = "302" ] || { echo "::error::$env ($ref) trả về $code"; failed=1; }
-          done <<< "$PROJECTS"
-          exit "$failed"
-
-      # Các bước dưới vẫn chạy khi ping lỗi, để project còn sống vẫn được đọc database
-      - name: Install Doppler CLI
-        if: ${{ !cancelled() }}
-        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
-
-      # Ping auth có thể không được tính là hoạt động của database, nên chạy thêm `select 1`
-      # qua Management API, bằng SUPABASE_ACCESS_TOKEN_<ENV> trong Doppler.
-      - name: Read Supabase database
-        if: ${{ !cancelled() }}
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-        run: |
-          failed=0
           api="https://api.supabase.com/v1/projects"
+          header="$RUNNER_TEMP/header"
+          fail() { echo "::error::$1"; failed=1; }
           {
+            echo "## Supabase"
             echo
-            echo "## Database"
-            echo
-            echo "| Môi trường | Trạng thái | select 1 (HTTP) |"
-            echo "|---|---|---|"
+            echo "| Môi trường | Trạng thái | Ping auth | select 1 |"
+            echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
-          while read -r env ref; do
-            [ -n "$ref" ] || continue
-            token=$(doppler secrets get "SUPABASE_ACCESS_TOKEN_${env^^}" --plain </dev/null 2>/dev/null || true)
-            if [ -z "$token" ]; then
-              echo "::error::Không lấy được SUPABASE_ACCESS_TOKEN_${env^^} từ Doppler"
-              failed=1
-              continue
-            fi
+
+          for env in dev stg test prod; do
+            token=$(doppler secrets get "SUPABASE_ACCESS_TOKEN_${env^^}" --plain 2>/dev/null || true)
+            [ -n "$token" ] || { fail "$env: không lấy được SUPABASE_ACCESS_TOKEN_${env^^} từ Doppler"; continue; }
             echo "::add-mask::$token"
             # Token đưa qua file header, không nằm trong tham số dòng lệnh
-            header="$RUNNER_TEMP/header"
             (umask 077; printf 'Authorization: Bearer %s\n' "$token" > "$header")
-            status=$(curl -sS --retry 2 --retry-delay 5 --max-time 20 -H "@$header" "$api/$ref" </dev/null |
-              jq -r '.status // .message // "unknown"' 2>/dev/null || true)
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "@$header" \
-              -H 'Content-Type: application/json' -d '{"query":"select 1"}' "$api/$ref/database/query" </dev/null || true)
-            rm -f "$header"
-            echo "$env $ref: status=${status:-unknown} select=$code"
-            echo "| $env | ${status:-unknown} | $code |" >> "$GITHUB_STEP_SUMMARY"
-            case "$code" in
-              2??) ;;
-              *) echo "::error::$env ($ref) không đọc được database: trạng thái ${status:-unknown}, HTTP $code"; failed=1 ;;
-            esac
-          done <<< "$PROJECTS"
+
+            project=$(curl -sS --retry 3 --retry-delay 5 --max-time 20 -H "@$header" "$api" |
+              jq -r --arg name "nghia-vip-$env" 'first(.[] | select(.name == $name)) | "\(.id) \(.status)"' 2>/dev/null || true)
+            read -r ref status <<< "$project"
+            [ -n "$ref" ] || { fail "$env: không tìm thấy project nghia-vip-$env (đã bị xoá, hoặc token sai)"; continue; }
+            echo "::add-mask::$ref"
+
+            for attempt in 1 2 3; do
+              ping=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
+                "https://${ref}.supabase.co/auth/v1/authorize?provider=google&redirect_to=${AUTH_REDIRECT_TO}" || true)
+              [ "$ping" = "302" ] && break
+              [ "$attempt" = 3 ] || sleep 5
+            done
+
+            query=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "@$header" \
+              -H 'Content-Type: application/json' -d '{"query":"select 1"}' "$api/$ref/database/query" || true)
+
+            echo "$env: status=$status ping=$ping select=$query"
+            echo "| $env | $status | $ping | $query |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$ping" = "302" ] || fail "$env: ping auth trả về $ping (trạng thái $status)"
+            [[ "$query" = 2?? ]] || fail "$env: không đọc được database, HTTP $query (trạng thái $status)"
+          done
+          rm -f "$header"
           exit "$failed"
