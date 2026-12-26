@@ -1,4 +1,4 @@
-# Thử thật API góp ý và cài đặt của user trên dev, test, stg (Supabase, Neon Data API, Kong), xong thì xoá dữ liệu thử.
+# Thử thật API góp ý, cài đặt của user, tiến độ motorbike và đăng nhập trên dev, test, stg (Supabase, Neon Data API, Kong), xong thì xoá dữ liệu thử.
 # Chạy sau mỗi lần db-migrate thành công trên main, khi sửa phần liên quan, hoặc chạy tay. Không chạy trên prod.
 name: api-test
 

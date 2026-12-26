@@ -64,3 +64,4 @@
 2026_12_26_18_55_57: Cài đặt của user qua Kong, và thử tự động cả hai API trên dev, test, stg
 2026_12_26_19_07_32: Test API góp ý và cài đặt của user bằng Playwright, thay script curl
 2026_12_26_19_17_18: Tạo database lưu tiến độ ôn thi xe máy và cho trang motorbike đăng nhập Google ở dev
+2026_12_26_19_25_22: Trang motorbike gọi được đăng nhập, tiến độ, cài đặt và góp ý qua Kong
