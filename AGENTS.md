@@ -11,7 +11,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 | `.github/workflows/terraform.yml` | Workflow dùng chung: plan khi có PR vào `dev`/`stg`/`main`, apply khi push `main` |
 | `.github/workflows/terraform-<module>.yml` | Workflow của từng module, chỉ gọi `terraform.yml` |
 | `.github/workflows/supabase-ids.yml` | Chạy 2 lần mỗi ngày: ping auth và `select 1` để Supabase Free không bị tạm dừng. Tra project theo tên `nghia-vip-<env>`, không ghi Project ID trong mã |
-| `database/migrations/<database>` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
+| `database/migrations/<database>` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Workflow này cũng bật Neon Data API, nhận token đăng nhập của Supabase cùng môi trường. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
 | `.github/workflows/playwright-e2e.yml` | Chạy tay test E2E Playwright cho `dev`/`stg`/`test` |
 | `.github/workflows/gitleaks.yml` | Quét bí mật bị commit nhầm: PR quét commit của PR, `main` quét toàn bộ lịch sử. Báo đỏ thì phải đổi giá trị mới, xoá khỏi code là chưa đủ |
 | `.github/workflows/trivy.yml` | Tìm lỗ hổng thư viện và cấu hình không an toàn: PR báo đỏ khi có lỗi HIGH / CRITICAL đã có bản vá; hằng tuần quét thêm image Kong |
