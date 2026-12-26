@@ -66,7 +66,8 @@ start() {
   deck sync - < "$file"
 }
 
-dump() { deck dump --yes -o - < /dev/null | sed -E 's/local-secret-(DECK_[A-Z0-9_]+)/${{ env "\1" }}/g'; }
+# Chỉ ghi giá trị khác mặc định của Kong, để file ngắn và đọc được khi review
+dump() { deck dump --yes --skip-defaults -o - < /dev/null | sed -E 's/local-secret-(DECK_[A-Z0-9_]+)/${{ env "\1" }}/g'; }
 
 stop() { compose --profile tools down -v --remove-orphans; }
 
