@@ -72,6 +72,8 @@ echo "Supabase cấp token tạm: HTTP $code, is_anonymous=$(jq -r .user.is_anon
 denied="401|403"
 content=$(jq -nc --arg content "$marker" '{content: $content}')
 call "Khách gửi góp ý" 201 POST /feedback "$content"
+# Gửi lần hai: từng có lỗi chỉ xảy ra ở lần gọi đầu của mỗi kết nối
+call "Khách gửi lần hai" 201 POST /feedback "$content"
 call "Đọc góp ý" "$denied" GET /feedback
 call "Sửa góp ý" "$denied" PATCH "/feedback?id=gt.0" '{"content":"x"}'
 call "Xoá góp ý" "$denied" DELETE "/feedback?id=gt.0"
@@ -81,11 +83,11 @@ call "Token bị sửa" "400|401|403" POST /feedback "$content" "$tmp/fake"
 call "Không có token" "400|401" POST /feedback "$content" "$tmp/none"
 
 echo
-rows=$(sql <<< "SELECT user_id FROM feedback WHERE content = :'marker';")
-if [[ "$rows" = "$user" ]]; then
-  echo "Trong Neon: đúng 1 góp ý, user_id khớp với khách. ĐẠT"
+rows=$(sql <<< "SELECT count(*) || ' ' || min(user_id) || ' ' || max(user_id) FROM feedback WHERE content = :'marker';")
+if [[ "$rows" = "2 $user $user" ]]; then
+  echo "Trong Neon: đúng 2 góp ý, user_id khớp với khách. ĐẠT"
 else
-  echo "::error::Trong Neon phải có đúng 1 góp ý của khách, nhưng có $(grep -c . <<< "$rows" || true) dòng hoặc sai user_id"
+  echo "::error::Trong Neon phải có đúng 2 góp ý của khách, nhưng nhận: ${rows:-không có dòng nào}"
   failed=1
 fi
 exit "$failed"
