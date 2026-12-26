@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiểm tra migration của mọi database trong code/db trên một Postgres TẠM (không phải Neon):
+# Kiểm tra migration của mọi database trong database/migrations trên một Postgres TẠM (không phải Neon):
 #   - version (số đầu tên file) không trùng, mỗi file có cả migrate:up và migrate:down
 #   - chạy up -> rollback hết -> up -> rollback hết. Nếu down không xoá sạch thì lần up thứ hai sẽ lỗi,
 #     nên không dùng IF NOT EXISTS trong migrate:up.
@@ -11,7 +11,7 @@ case "$base" in
   *) echo "CHECK_DATABASE_URL phải là localhost" >&2; exit 1 ;;
 esac
 
-for dir in code/db/*/migrations; do
+for dir in database/migrations/*/migrations; do
   db=$(basename "$(dirname "$dir")")
   echo "== $db"
   dup=$(find "$dir" -name '*.sql' -printf '%f\n' | cut -d_ -f1 | sort | uniq -d)

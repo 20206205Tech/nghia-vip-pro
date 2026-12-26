@@ -12,7 +12,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 | `.github/workflows/terraform-<module>.yml` | Workflow của từng module, chỉ gọi `terraform.yml` |
 | `.github/workflows/supabase-ids.yml` | Chạy 2 lần mỗi ngày: ping auth và `select 1` để Supabase Free không bị tạm dừng. Tra project theo tên `nghia-vip-<env>`, không ghi Project ID trong mã |
 | `code/service-feedback` | Edge Function `feedback` nhận góp ý của khách và user (Turnstile, 5 lần/giờ mỗi IP), ghi vào Neon. Merge `main` deploy dev; test, stg, prod chạy tay ở workflow `feedback-function` |
-| `code/db/<database>/migrations` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
+| `database/migrations/<database>/migrations` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
 | `.github/workflows/playwright-e2e.yml` | Chạy tay test E2E Playwright cho `dev`/`stg`/`test` |
 | `scripts/infra/terraform` | `doppler-tf-env.sh`: lấy secret từ Doppler thành `TF_VAR_*` |
 | `scripts/infra/telegram` | Script tạo topic Telegram |
