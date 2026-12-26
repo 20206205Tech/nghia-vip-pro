@@ -1,0 +1,23 @@
+_format_version: "3.0"
+plugins:
+- config:
+    echo_downstream: true
+    generator: uuid#counter
+    header_name: request-id
+  name: correlation-id
+- config:
+    add:
+      headers:
+      - Request-Kong-Secret:${{ env "DECK_REQUEST_KONG_SECRET" }}
+    remove:
+      headers:
+      - Request-Kong-Secret
+  name: request-transformer
+- config:
+    deny:
+    - Assetnote
+    - python-httpx
+    - CMS-Checker
+    - BadBot/1.0
+    - .*Scrapy.*
+  name: bot-detection

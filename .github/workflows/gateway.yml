@@ -1,0 +1,18 @@
+# Kiểm tra gateway/kong.yaml trên Kong tạm trong runner. Chưa sync lên Kong thật.
+name: gateway
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["gateway/**", "docker/gateway/**", ".github/workflows/gateway.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash gateway/gateway.sh check
