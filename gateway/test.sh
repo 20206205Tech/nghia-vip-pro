@@ -57,7 +57,7 @@ echo "bot: $bot"
 grep -i '^request-id:' "$headers"
 # Gõ nhầm giá trị thật: save phải dừng, không ghi file và không in giá trị ra
 plugin=$(curl -sSf "$api/services/test/plugins" -d name=http-log \
-  -d config.http_endpoint=http://localhost:9 -d 'config.headers.X-Secret=gia-tri-that' | sed -E 's/.*"id":"([^"]+)".*/\1/')
+  -d config.http_endpoint=http://localhost:9 -d 'config.headers.X-Secret=gia-tri-that' | jq -r .id)
 if output=$(bash gateway/gateway.sh save 2>&1); then echo "save không chặn"; exit 1; fi
 if [[ "$output" == *gia-tri-that* ]] || grep -q gia-tri-that gateway/kong.yaml; then echo "lộ giá trị"; exit 1; fi
 cmp gateway/kong.yaml "$backup"
