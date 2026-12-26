@@ -42,7 +42,11 @@ jobs:
       # Test API không mở trình duyệt nên không cần cài trình duyệt của Playwright
       - run: npm ci --ignore-scripts
         working-directory: tests
-      - run: doppler run --only-secrets "NEON_API_KEY,SUPABASE_ACCESS_TOKEN_${E2E_ENV^^}" -- npm run test:api
+      # Chỉ dev được đọc hộp Gmail gửi thư, để thử đăng ký bằng email
+      - run: |
+          secrets="NEON_API_KEY,SUPABASE_ACCESS_TOKEN_${E2E_ENV^^}"
+          if [ "$E2E_ENV" = dev ]; then secrets="$secrets,SMTP_USERNAME_DEV,SMTP_PASSWORD_DEV"; fi
+          doppler run --only-secrets "$secrets" -- npm run test:api
         working-directory: tests
         env:
           E2E_ENV: ${{ matrix.env }}
