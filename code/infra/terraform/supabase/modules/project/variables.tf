@@ -55,3 +55,9 @@ variable "smtp" {
   description = "Cấu hình SMTP gửi email Auth"
   sensitive   = true
 }
+
+variable "anonymous_sign_ins" {
+  type        = bool
+  description = "Cho khách xin token tạm mà không cần đăng ký (để gửi góp ý qua Neon Data API)"
+  default     = null
+}

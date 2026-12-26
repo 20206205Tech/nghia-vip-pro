@@ -38,6 +38,8 @@ module "dev" {
   google_client_id     = var.GOOGLE_CLIENT_ID_DEV
   google_client_secret = var.GOOGLE_CLIENT_SECRET_DEV
 
+  anonymous_sign_ins = true
+
   smtp = merge(local.smtp_common, {
     username = var.SMTP_USERNAME_DEV
     password = var.SMTP_PASSWORD_DEV
@@ -60,6 +62,8 @@ module "stg" {
   google_client_id     = var.GOOGLE_CLIENT_ID_STG
   google_client_secret = var.GOOGLE_CLIENT_SECRET_STG
 
+  anonymous_sign_ins = true
+
   smtp = merge(local.smtp_common, {
     username = var.SMTP_USERNAME_STG
     password = var.SMTP_PASSWORD_STG
@@ -67,6 +71,7 @@ module "stg" {
 }
 
 # ===== PROD (tài khoản A) =====
+# Chưa bật anonymous_sign_ins: cần có captcha trước, vì ai cũng tạo hàng loạt token tạm được
 module "prod" {
   source    = "./modules/project"
   providers = { supabase = supabase.prod }
@@ -102,6 +107,8 @@ module "test" {
 
   google_client_id     = var.GOOGLE_CLIENT_ID_TEST
   google_client_secret = var.GOOGLE_CLIENT_SECRET_TEST
+
+  anonymous_sign_ins = true
 
   smtp = merge(local.smtp_common, {
     username = var.SMTP_USERNAME_TEST
