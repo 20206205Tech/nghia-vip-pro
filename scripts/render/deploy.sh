@@ -25,9 +25,9 @@ id=$(jq -r .id <<< "$service")
 url=$(jq -r .serviceDetails.url <<< "$service")
 mask "$id"
 
-# Lấy đủ cả ba địa chỉ rồi mới ghi, để không ghi dở dang
+# Lấy đủ cả bốn địa chỉ rồi mới ghi, để không ghi dở dang
 hosts=()
-for env in dev test stg; do
+for env in dev test stg prod; do
   project=$(neon_project_id "service-feedback-$env")
   branch=$(neon "/projects/$project/branches" | jq -r 'first(.branches[] | select(.default)) | .id')
   api=$(neon "/projects/$project/branches/$branch/data-api/neondb" | jq -r .url)
@@ -68,7 +68,7 @@ done
 
 # Không có token: Neon phải trả 401 (400), nghĩa là Kong đã chuyển đúng tới Neon
 failed=0
-for env in dev test stg; do
+for env in dev test stg prod; do
   for _ in $(seq 10); do
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"content":"x"}' "$url/$env/feedback") || true
     [[ "$code" != 40[01] ]] || break
