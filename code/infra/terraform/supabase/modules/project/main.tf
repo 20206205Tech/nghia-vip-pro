@@ -51,7 +51,7 @@ resource "supabase_settings" "this" {
     # =========================================================
     # --- CẤU HÌNH ĐỊNH DẠNG EMAIL XÁC NHẬN (CONFIRMATION) ---
     # =========================================================
-    mailer_templates_confirmation_subject = "Xác nhận đăng ký tài khoản"
+    mailer_subjects_confirmation          = "Xác nhận đăng ký tài khoản"
     mailer_templates_confirmation_content = <<-EOT
       <div style="font-family: sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
         <h2>Xác nhận đăng ký tài khoản</h2>
@@ -75,7 +75,7 @@ resource "supabase_settings" "this" {
     # =========================================================
     # --- CẤU HÌNH ĐỊNH DẠNG EMAIL QUÊN MẬT KHẨU (RECOVERY) ---
     # =========================================================
-    mailer_templates_recovery_subject = "Yêu cầu đặt lại mật khẩu"
+    mailer_subjects_recovery          = "Yêu cầu đặt lại mật khẩu"
     mailer_templates_recovery_content = <<-EOT
       <div style="font-family: sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
         <h2>Đặt lại mật khẩu của bạn</h2>
