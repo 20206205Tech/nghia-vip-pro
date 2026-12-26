@@ -1,0 +1,47 @@
+# Tìm lỗ hổng trong thư viện và cấu hình không an toàn (Terraform, Dockerfile). Bí mật do gitleaks lo.
+#   - PR: báo đỏ khi có lỗi HIGH / CRITICAL đã có bản vá
+#   - Thứ hai hằng tuần: quét lại repo và image Kong, vì lỗ hổng mới xuất hiện cả khi code không đổi.
+#     Image chỉ báo đỏ khi CRITICAL, mức HIGH xem trong Summary của lần chạy
+# Không dùng trivy-action (từng bị cài mã độc 03/2026): tải bản cố định và kiểm tra checksum.
+name: trivy
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: 0.77.0
+      SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+      TRIVY_NO_PROGRESS: "true"
+      TRIVY_IGNORE_UNFIXED: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install trivy
+        run: |
+          file="$RUNNER_TEMP/trivy.tar.gz"
+          curl -sSfL --proto '=https' --retry 3 -o "$file" \
+            "https://github.com/aquasecurity/trivy/releases/download/v$VERSION/trivy_${VERSION}_Linux-64bit.tar.gz"
+          echo "$SHA256  $file" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar xzf "$file" -C "$RUNNER_TEMP/bin" trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan repo
+        run: trivy fs --scanners vuln,misconfig --include-dev-deps --severity HIGH,CRITICAL --exit-code 1 .
+      - name: Scan Kong image
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: |
+          image=$(sed -n 's/^FROM //p' docker/gateway/Dockerfile)
+          trivy image --image-src remote --scanners vuln --severity HIGH,CRITICAL --format json -o "$RUNNER_TEMP/image.json" "$image"
+          trivy convert --format table "$RUNNER_TEMP/image.json" | tee "$RUNNER_TEMP/image.txt"
+          { echo "### $image"; echo '```'; cat "$RUNNER_TEMP/image.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          trivy convert --severity CRITICAL --exit-code 1 --format table "$RUNNER_TEMP/image.json" > /dev/null
