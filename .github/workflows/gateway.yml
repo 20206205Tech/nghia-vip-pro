@@ -15,6 +15,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - name: Tạm, sinh bản ngắn và so với bản đầy đủ
+        run: |
+          cp gateway/kong.yaml /tmp/old.yaml
+          bash gateway/gateway.sh edit >/dev/null 2>&1
+          bash gateway/gateway.sh save >/dev/null 2>&1
+          echo "<<<BAN_NGAN"; cat gateway/kong.yaml; echo "BAN_NGAN>>>"
+          bash gateway/gateway.sh edit >/dev/null 2>&1
+          sed 's/ --skip-defaults//' gateway/gateway.sh > gateway/full.sh
+          cp gateway/kong.yaml /tmp/short.yaml
+          bash gateway/full.sh save >/dev/null 2>&1
+          diff /tmp/old.yaml gateway/kong.yaml && echo "BANG NHAU: nạp bản ngắn rồi xuất đầy đủ giống hệt bản cũ"
+          cp /tmp/short.yaml gateway/kong.yaml
       - run: bash gateway/gateway.sh check
       - run: bash gateway/test.sh
 
