@@ -14,6 +14,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 | `database/migrations/<database>` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
 | `.github/workflows/playwright-e2e.yml` | Chạy tay test E2E Playwright cho `dev`/`stg`/`test` |
 | `.github/workflows/gitleaks.yml` | Quét bí mật bị commit nhầm: PR quét commit của PR, `main` quét toàn bộ lịch sử. Báo đỏ thì phải đổi giá trị mới, xoá khỏi code là chưa đủ |
+| `.github/workflows/trivy.yml` | Tìm lỗ hổng thư viện và cấu hình không an toàn: PR báo đỏ khi có lỗi HIGH / CRITICAL đã có bản vá; hằng tuần quét thêm image Kong |
 | `gateway/kong.yaml` | Cấu hình Kong, nguồn duy nhất, do Kong sinh ra. Không sửa tay: `bash gateway/gateway.sh edit`, dùng curl hoặc Kong Manager, rồi `save`. `docker/gateway/docker-compose.yml` là Kong tạm để soạn; `docker/gateway/Dockerfile` là Kong chạy thật (Render), không cần database, bí mật lấy từ biến `DECK_*` |
 | `scripts/infra/terraform` | `doppler-tf-env.sh`: lấy secret từ Doppler thành `TF_VAR_*` |
 | `scripts/infra/telegram` | Script tạo topic Telegram |
