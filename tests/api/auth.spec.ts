@@ -31,6 +31,7 @@ test.describe('Đăng nhập, qua Kong', () => {
     };
     for (const [path, method] of [
       ['auth/token', 'POST'],
+      ['auth/user', 'PUT'],
       ['feedback', 'POST'],
       ['user-settings', 'POST'],
       ['motorbike/answers', 'DELETE'],
