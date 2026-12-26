@@ -1,0 +1,5 @@
+project_id = "service-feedback"
+
+# Khách chưa đăng nhập cũng gửi được, nên hàm tự kiểm tra token khi có
+[functions.feedback]
+verify_jwt = false

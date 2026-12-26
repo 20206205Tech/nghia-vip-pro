@@ -1,0 +1,55 @@
+# Edge Function nhận góp ý (code/service-feedback/supabase/functions/feedback).
+# - PR: kiểm tra kiểu và chạy test, không deploy.
+# - Merge vào main: deploy dev.
+# - test, stg, prod: chạy tay (Run workflow) sau khi đã thử trên dev.
+name: feedback-function
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["code/service-feedback/**", "scripts/feedback/**", ".github/workflows/feedback-function.yml"]
+  push:
+    branches: [main]
+    paths: ["code/service-feedback/**", "scripts/feedback/**", ".github/workflows/feedback-function.yml"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Môi trường
+        type: choice
+        options: [dev, test, stg, prod]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: code/service-feedback/supabase/functions/feedback
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
+        with:
+          deno-version: 2.9.10
+      - run: deno check --frozen index.ts handler_test.ts
+      - run: deno test --frozen
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: feedback-function
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+      - run: bash scripts/db/install-dbmate.sh "$RUNNER_TEMP/bin"
+      - name: Deploy
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          ENVIRONMENT: ${{ inputs.environment || 'dev' }}
+        run: PATH="$RUNNER_TEMP/bin:$PATH" bash scripts/feedback/deploy.sh "$ENVIRONMENT"
