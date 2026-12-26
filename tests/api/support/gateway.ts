@@ -5,9 +5,11 @@ import path from 'node:path';
 const ROOT = path.join(__dirname, '../../..');
 const NAME = 'api-test-gateway';
 const PORT = 10000;
+// Đường dẫn cố định, không tìm theo PATH. Máy để docker chỗ khác thì đặt DOCKER_PATH
+const DOCKER = process.env.DOCKER_PATH ?? '/usr/bin/docker';
 
 function docker(args: string[], env: Record<string, string> = {}) {
-  return execFileSync('docker', args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync(DOCKER, args, { cwd: ROOT, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 async function waitReady(url: string) {

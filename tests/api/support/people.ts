@@ -10,9 +10,8 @@ export interface Person {
 }
 
 async function management(apiPath: string, env: string) {
-  const res = await fetch(`https://api.supabase.com/v1/projects${apiPath}`, {
-    headers: { Authorization: `Bearer ${required(`SUPABASE_ACCESS_TOKEN_${env.toUpperCase()}`)}` },
-  });
+  const token = required(`SUPABASE_ACCESS_TOKEN_${env.toUpperCase()}`);
+  const res = await fetch(`https://api.supabase.com/v1/projects${apiPath}`, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(`Supabase API trả HTTP ${res.status}`);
   return res.json();
 }
