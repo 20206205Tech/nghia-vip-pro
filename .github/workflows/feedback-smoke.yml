@@ -1,0 +1,31 @@
+# Gửi thử một góp ý thật trên DEV (Supabase + Neon Data API), xong thì xoá.
+# Chạy sau mỗi lần db-migrate thành công trên main, khi sửa chính bước thử này, hoặc chạy tay.
+name: feedback-smoke
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [db-migrate]
+    types: [completed]
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths: ["scripts/db/smoke-feedback.sh", ".github/workflows/feedback-smoke.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: feedback-smoke
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+      - run: bash scripts/db/smoke-feedback.sh
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
