@@ -69,13 +69,14 @@ mask "$jwt"
 echo "Supabase cấp token tạm: HTTP $code, is_anonymous=$(jq -r .user.is_anonymous "$tmp/signup")"
 (umask 077; printf 'Authorization: Bearer %s\n' "$jwt" > "$tmp/guest"; printf 'Authorization: Bearer %sx\n' "$jwt" > "$tmp/fake"; printf 'X-Test: 1\n' > "$tmp/none")
 
+denied="401|403"
 content=$(jq -nc --arg content "$marker" '{content: $content}')
 call "Khách gửi góp ý" 201 POST /feedback "$content"
-call "Đọc góp ý" "401|403" GET /feedback
-call "Sửa góp ý" "401|403" PATCH "/feedback?id=gt.0" '{"content":"x"}'
-call "Xoá góp ý" "401|403" DELETE "/feedback?id=gt.0"
-call "Khai là người khác" "401|403" POST /feedback "$(jq -c '. + {user_id: "nguoi-khac"}' <<< "$content")"
-call "Đọc bảng migration" "401|403" GET /schema_migrations
+call "Đọc góp ý" "$denied" GET /feedback
+call "Sửa góp ý" "$denied" PATCH "/feedback?id=gt.0" '{"content":"x"}'
+call "Xoá góp ý" "$denied" DELETE "/feedback?id=gt.0"
+call "Khai là người khác" "$denied" POST /feedback "$(jq -c '. + {user_id: "nguoi-khac"}' <<< "$content")"
+call "Đọc bảng migration" "$denied" GET /schema_migrations
 call "Token bị sửa" "400|401|403" POST /feedback "$content" "$tmp/fake"
 call "Không có token" "400|401" POST /feedback "$content" "$tmp/none"
 
