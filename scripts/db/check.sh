@@ -15,7 +15,7 @@ for dir in code/db/*/migrations; do
   db=$(basename "$(dirname "$dir")")
   echo "== $db"
   dup=$(find "$dir" -name '*.sql' -printf '%f\n' | cut -d_ -f1 | sort | uniq -d)
-  [ -z "$dup" ] || { echo "::error::$db: trùng version $dup"; exit 1; }
+  [[ -z "$dup" ]] || { echo "::error::$db: trùng version $dup"; exit 1; }
   count=0
   for file in "$dir"/*.sql; do
     # Sau migrate:down phải có ít nhất một câu lệnh, không chỉ comment
