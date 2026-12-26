@@ -51,7 +51,7 @@ jobs:
             ${{ runner.os }}-terraform-${{ inputs.module }}-
 
       - name: Install Doppler CLI
-        uses: dopplerhq/cli-action@v4
+        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
 
       - name: Load needed secrets from Doppler
         working-directory: ${{ github.workspace }}
@@ -65,7 +65,7 @@ jobs:
         run: bash scripts/infra/terraform/tfc-ensure-local.sh "code/infra/terraform/${{ inputs.module }}"
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v4
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
         with:
           terraform_version: "1.7.0"
 
