@@ -9,8 +9,10 @@ test.describe('Góp ý, gọi thẳng Neon', () => {
     for (const person of [api.guest, api.userA]) {
       expect(await call('POST', url, { token: person.token, body: { content: api.marker } })).toMatchObject({ status: 201 });
     }
-    const rows = await api.feedback.sql`SELECT user_id FROM feedback WHERE content = ${api.marker} ORDER BY id`;
-    expect(rows.map((row) => row.user_id)).toEqual([api.guest.id, api.userA.id]);
+    const senders = [api.guest.id, api.userA.id];
+    const rows = await api.feedback.sql`
+      SELECT user_id FROM feedback WHERE content = ${api.marker} AND user_id = ANY (${senders}) ORDER BY id`;
+    expect(rows.map((row) => row.user_id)).toEqual(senders);
   });
 
   // Chỉ nhắm vào góp ý của lượt thử, để lỡ quyền bị hở cũng không đụng dữ liệu khác
