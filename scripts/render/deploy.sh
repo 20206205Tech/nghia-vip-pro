@@ -30,6 +30,9 @@ routes=()
 for env in dev test stg prod; do routes+=("service-feedback FEEDBACK feedback $env"); done
 # Prod chưa có bảng settings
 for env in dev test stg; do routes+=("service-user-setting USER_SETTING user-settings $env"); done
+for env in dev test stg; do
+  for path in answers exams; do routes+=("service-motorbike MOTORBIKE motorbike/$path $env"); done
+done
 
 # Lấy đủ mọi địa chỉ rồi mới ghi, để không ghi dở dang
 hosts=()
@@ -43,6 +46,24 @@ for route in "${routes[@]}"; do
   mask "$host"
   [[ "$host" =~ ^[a-z0-9.-]+\.neon\.tech$ ]] || { echo "::error::Địa chỉ Data API của $db-$env không đúng dạng"; exit 1; }
   hosts+=("DECK_NEON_${variable}_HOST_${env^^} $host")
+done
+# Supabase Auth: tên máy và khoá anon (khoá công khai, Kong thêm vào để web không phải mang theo)
+supabase() {
+  local path=$1
+  curl -sSf --retry 3 --max-time 30 -H "@$tmp/supabase" "https://api.supabase.com/v1/projects$path"
+}
+for env in dev test stg; do
+  token_name="SUPABASE_ACCESS_TOKEN_${env^^}"
+  token="${!token_name:-$(doppler secrets get "$token_name" --plain)}"
+  mask "$token"
+  (umask 077; printf 'Authorization: Bearer %s\n' "$token" > "$tmp/supabase")
+  ref=$(supabase "" | jq -r --arg name "nghia-vip-$env" '[.[] | select(.name == $name) | .id] | if length == 1 then .[0] else empty end')
+  [[ "$ref" =~ ^[a-z]{20}$ ]] || { echo "::error::Không tìm thấy đúng một project Supabase nghia-vip-$env"; exit 1; }
+  mask "$ref"
+  anon=$(supabase "/$ref/api-keys?reveal=true" | jq -r 'first(.[] | select(.name == "anon") | .api_key) // empty')
+  [[ -n "$anon" ]] || { echo "::error::Supabase $env không có khoá anon"; exit 1; }
+  mask "$anon"
+  hosts+=("DECK_SUPABASE_HOST_${env^^} $ref.supabase.co" "DECK_SUPABASE_ANON_KEY_${env^^} $anon")
 done
 for item in "${hosts[@]}"; do
   read -r name host <<< "$item"
@@ -83,5 +104,10 @@ for route in "${routes[@]}"; do
   done
   echo "POST /$env/$path, không có token: HTTP $code"
   [[ "$code" = 40[01] ]] || { echo "::error::/$env/$path chưa tới được Neon"; failed=1; }
+done
+for env in dev test stg; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url/$env/auth/settings") || true
+  echo "GET /$env/auth/settings: HTTP $code"
+  [[ "$code" = 200 ]] || { echo "::error::/$env/auth chưa tới được Supabase"; failed=1; }
 done
 exit "$failed"

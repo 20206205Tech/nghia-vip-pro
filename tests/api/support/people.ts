@@ -60,7 +60,15 @@ export async function createPeople(env: string) {
   };
 
   try {
-    return { guest: await guest(), userA: await member(), userB: await member(), remove };
+    return {
+      guest: await guest(),
+      userA: await member(),
+      userB: await member(),
+      created,
+      supabaseHost: `${ref}.supabase.co`,
+      anonKey: key('anon'),
+      remove,
+    };
   } catch (error) {
     await remove();
     throw error;

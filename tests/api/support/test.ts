@@ -13,9 +13,10 @@ interface Call {
 
 async function setup() {
   const env = assertNotProd();
-  const [feedback, setting, people] = await Promise.all([
+  const [feedback, setting, motorbike, people] = await Promise.all([
     connectNeon(`service-feedback-${env}`),
     connectNeon(`service-user-setting-${env}`),
+    connectNeon(`service-motorbike-${env}`),
     createPeople(env),
   ]);
   const marker = `api-test ${randomUUID()}`;
@@ -23,15 +24,21 @@ async function setup() {
   const clean = async () => {
     await feedback.sql`DELETE FROM feedback WHERE content = ${marker}`;
     await setting.sql`DELETE FROM settings WHERE user_id = ANY (${ids})`;
+    await motorbike.sql`DELETE FROM answers WHERE user_id = ANY (${ids})`;
+    await motorbike.sql`DELETE FROM exam_results WHERE user_id = ANY (${ids})`;
     await people.remove();
   };
   try {
-    const suffix = `HOST_${env.toUpperCase()}`;
+    const name = env.toUpperCase();
+    const suffix = `HOST_${name}`;
     const gateway = await startGateway({
       [`DECK_NEON_FEEDBACK_${suffix}`]: new URL(feedback.url).hostname,
       [`DECK_NEON_USER_SETTING_${suffix}`]: new URL(setting.url).hostname,
+      [`DECK_NEON_MOTORBIKE_${suffix}`]: new URL(motorbike.url).hostname,
+      [`DECK_SUPABASE_${suffix}`]: people.supabaseHost,
+      [`DECK_SUPABASE_ANON_KEY_${name}`]: people.anonKey,
     });
-    return { env, marker, feedback, setting, gateway, clean, ...people };
+    return { env, marker, feedback, setting, motorbike, gateway, clean, ...people };
   } catch (error) {
     await clean();
     throw error;
