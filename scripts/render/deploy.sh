@@ -25,21 +25,27 @@ id=$(jq -r .id <<< "$service")
 url=$(jq -r .serviceDetails.url <<< "$service")
 mask "$id"
 
-# Lấy đủ cả bốn địa chỉ rồi mới ghi, để không ghi dở dang
+# <database> <tên trong biến DECK_NEON_*> <đường dẫn trên Kong> <env>, mỗi route một dòng
+routes=()
+for env in dev test stg prod; do routes+=("service-feedback FEEDBACK feedback $env"); done
+# Prod chưa có bảng settings
+for env in dev test stg; do routes+=("service-user-setting USER_SETTING user-settings $env"); done
+
+# Lấy đủ mọi địa chỉ rồi mới ghi, để không ghi dở dang
 hosts=()
-for env in dev test stg prod; do
-  project=$(neon_project_id "service-feedback-$env")
+for route in "${routes[@]}"; do
+  read -r db variable _ env <<< "$route"
+  project=$(neon_project_id "$db-$env")
   branch=$(neon "/projects/$project/branches" | jq -r 'first(.branches[] | select(.default)) | .id')
   api=$(neon "/projects/$project/branches/$branch/data-api/neondb" | jq -r .url)
   host=${api#https://}
   host=${host%%/*}
   mask "$host"
-  [[ "$host" =~ ^[a-z0-9.-]+\.neon\.tech$ ]] || { echo "::error::Địa chỉ Data API của $env không đúng dạng"; exit 1; }
-  hosts+=("$env $host")
+  [[ "$host" =~ ^[a-z0-9.-]+\.neon\.tech$ ]] || { echo "::error::Địa chỉ Data API của $db-$env không đúng dạng"; exit 1; }
+  hosts+=("DECK_NEON_${variable}_HOST_${env^^} $host")
 done
 for item in "${hosts[@]}"; do
-  read -r env host <<< "$item"
-  name="DECK_NEON_FEEDBACK_HOST_${env^^}"
+  read -r name host <<< "$item"
   render PUT "/services/$id/env-vars/$name" "$(jq -nc --arg value "$host" '{value: $value}')" >/dev/null
   echo "Đã điền $name"
 done
@@ -68,13 +74,14 @@ done
 
 # Không có token: Neon phải trả 401 (400), nghĩa là Kong đã chuyển đúng tới Neon
 failed=0
-for env in dev test stg prod; do
+for route in "${routes[@]}"; do
+  read -r _ _ path env <<< "$route"
   for _ in $(seq 10); do
-    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"content":"x"}' "$url/$env/feedback") || true
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"content":"x"}' "$url/$env/$path") || true
     [[ "$code" != 40[01] ]] || break
     sleep "${RETRY_WAIT:-3}"
   done
-  echo "POST /$env/feedback, không có token: HTTP $code"
-  [[ "$code" = 40[01] ]] || { echo "::error::/$env/feedback chưa tới được Neon"; failed=1; }
+  echo "POST /$env/$path, không có token: HTTP $code"
+  [[ "$code" = 40[01] ]] || { echo "::error::/$env/$path chưa tới được Neon"; failed=1; }
 done
 exit "$failed"

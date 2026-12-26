@@ -9,7 +9,7 @@ config=$(mktemp)
 trap 'docker rm -f "$image" >/dev/null 2>&1 || true; rm -f "$log" "$config"' EXIT
 # Địa chỉ Neon giả, ở đây không gọi tới Neon
 hosts=()
-for env in DEV PROD STG TEST; do hosts+=(-e "DECK_NEON_FEEDBACK_HOST_$env=neon.invalid"); done
+while read -r name; do hosts+=(-e "$name=neon.invalid"); done < <(grep -oE 'DECK_NEON_[A-Z_]+' gateway/kong.yaml | sort -u)
 docker build -q -f docker/gateway/Dockerfile -t "$image" .
 
 if docker run --rm "${hosts[@]}" "$image" > "$log" 2>&1; then echo "Thiếu bí mật mà vẫn chạy"; exit 1; fi
