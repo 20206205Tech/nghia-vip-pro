@@ -16,7 +16,7 @@ on:
       database:
         description: Database
         type: choice
-        options: [service-feedback]
+        options: [service-feedback, service-setting]
       environment:
         description: Môi trường
         type: choice
@@ -84,6 +84,8 @@ jobs:
             fi
             exit
           fi
-          for env in dev test stg; do
-            migrate service-feedback "$env"
+          for db in service-feedback service-setting; do
+            for env in dev test stg; do
+              migrate "$db" "$env"
+            done
           done

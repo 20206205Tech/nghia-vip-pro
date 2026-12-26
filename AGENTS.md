@@ -12,6 +12,7 @@ Viết commit, PR, tài liệu và comment bằng tiếng Việt.
 | `.github/workflows/terraform-<module>.yml` | Workflow của từng module, chỉ gọi `terraform.yml` |
 | `.github/workflows/supabase-ids.yml` | Chạy 2 lần mỗi ngày: ping auth và `select 1` để Supabase Free không bị tạm dừng. Tra project theo tên `nghia-vip-<env>`, không ghi Project ID trong mã |
 | `database/migrations/<database>` | Migration dbmate. PR chạy thử trên Postgres tạm; merge `main` chạy dev → test → stg; prod chạy tay ở workflow `db-migrate`. Workflow này cũng bật Neon Data API, nhận token đăng nhập của Supabase cùng môi trường. Không sửa bảng bằng tay trên Neon, không sửa file đã chạy |
+| `database/migrations/service-setting` | Cài đặt của user (`settings`: khoá, giá trị). Chỉ user đã đăng nhập, mỗi người chỉ thấy của mình; khách ẩn danh bị chặn bằng claim `is_anonymous` |
 | `.github/workflows/feedback-smoke.yml` | Sau mỗi lần migrate: gửi thử một góp ý thật trên dev như khách chưa đăng nhập, thử đọc / sửa / xoá phải bị từ chối, rồi dọn sạch |
 | `.github/workflows/playwright-e2e.yml` | Chạy tay test E2E Playwright cho `dev`/`stg`/`test` |
 | `.github/workflows/gitleaks.yml` | Quét bí mật bị commit nhầm: PR quét commit của PR, `main` quét toàn bộ lịch sử. Báo đỏ thì phải đổi giá trị mới, xoá khỏi code là chưa đủ |
