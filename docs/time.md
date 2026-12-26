@@ -52,3 +52,4 @@
 2026_12_26_17_16_02: Bật đăng nhập ẩn danh trên Supabase dev, test, stg để khách gửi được góp ý
 2026_12_26_17_30_00: Tự gửi thử góp ý trên dev sau mỗi lần migrate
 2026_12_26_17_35_06: Sửa lỗi gửi góp ý bị từ chối do thiếu quyền schema auth của Neon
+2026_12_26_17_49_14: Góp ý lấy mã user thẳng từ token, sửa lỗi gửi lúc được lúc không
