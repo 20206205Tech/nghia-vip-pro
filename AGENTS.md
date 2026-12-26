@@ -65,13 +65,10 @@ Chỉ khi chủ repo yêu cầu. Tạo file mới, không sửa file cũ trừ k
 
 Chi tiết trong `docs/note/2026_11_13_22_43_55_441769.md`:
 
-1. Tạo nhánh `feature/<tên>` từ `origin/dev`, commit (kèm dòng mới trong `docs/time.md`), push.
-2. Tạo merge request **lần lượt**, mỗi bước chỉ mở sau khi bước trước đã merge:
-   1. `feature/<tên>` → `dev`
-   2. `dev` → `stg`
-   3. `stg` → `main`
-   - **Không** mở merge request từ `feature/*` thẳng vào `stg` hoặc `main`. Nếu lỡ mở, đóng lại kèm comment.
-   - Không tạo trước cả 3 merge request cùng lúc.
+1. Tạo nhánh `feature/<tên>` từ `origin/main`, commit (kèm dòng mới trong `docs/time.md`), push.
+2. Mở **một** merge request `feature/<tên>` → `main`.
+   - Không cần qua `dev`, `stg`: hai nhánh này chưa deploy gì, Terraform chỉ apply ở `main`.
+   - Khi có app deploy riêng cho dev/stg thì xem lại quy trình này.
 3. Mỗi merge request: **chờ chủ repo approve**. Không tự merge. Push commit mới sẽ làm mất approve, phải chờ approve lại.
 4. Trước khi merge, xem GitHub Actions:
    - Các check (vd. `neon`, `SonarCloud`) phải `SUCCESS`.
