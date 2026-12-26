@@ -1,6 +1,6 @@
-# Gửi thử một góp ý thật trên DEV (Supabase + Neon Data API, gọi thẳng và gọi qua Kong), xong thì xoá.
-# Chạy sau mỗi lần db-migrate thành công trên main, khi sửa chính bước thử này, hoặc chạy tay.
-name: feedback-smoke
+# Thử thật API góp ý và cài đặt của user trên dev, test, stg (Supabase, Neon Data API, Kong), xong thì xoá dữ liệu thử.
+# Chạy sau mỗi lần db-migrate thành công trên main, khi sửa phần liên quan, hoặc chạy tay. Không chạy trên prod.
+name: api-smoke
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    paths: ["scripts/db/smoke-feedback.sh", "gateway/kong.yaml", "docker/gateway/**", ".github/workflows/feedback-smoke.yml"]
+    paths: ["scripts/db/smoke-api.sh", "gateway/kong.yaml", "docker/gateway/**", ".github/workflows/api-smoke.yml"]
 
 permissions:
   contents: read
@@ -23,14 +23,19 @@ jobs:
   smoke:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, test, stg]
     concurrency:
-      group: feedback-smoke
+      group: api-smoke-${{ matrix.env }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
-      - run: bash scripts/db/smoke-feedback.sh
+      - run: bash scripts/db/smoke-api.sh "$SMOKE_ENV"
         env:
+          SMOKE_ENV: ${{ matrix.env }}
           GATEWAY_URL: ${{ inputs.gateway_url }}
           DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}

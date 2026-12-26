@@ -61,3 +61,4 @@
 2026_12_26_18_41_44: Bảng lưu cài đặt của user, chỉ user đã đăng nhập
 2026_12_26_18_41_44: Thêm project Neon service-user-setting lưu cài đặt của user
 2026_12_26_18_52_13: Quy tắc Sonar: PR phải 0 lỗi trước khi nhờ approve
+2026_12_26_18_55_57: Cài đặt của user qua Kong, và thử tự động cả hai API trên dev, test, stg

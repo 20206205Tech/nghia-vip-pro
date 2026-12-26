@@ -428,6 +428,333 @@ services:
     response_buffering: true
     strip_path: true
   write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
+  host: ${{ env "DECK_NEON_USER_SETTING_HOST_DEV" }}
+  name: setting-dev
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      add:
+        body: []
+        headers: []
+        querystring: []
+      append:
+        body: []
+        headers: []
+        querystring: []
+      http_method: null
+      remove:
+        body: []
+        headers:
+        - Request-Kong-Secret
+        querystring: []
+      rename:
+        body: []
+        headers: []
+        querystring: []
+      replace:
+        body: []
+        headers: []
+        querystring: []
+        uri: null
+    enabled: true
+    name: request-transformer
+    protocols:
+    - grpc
+    - grpcs
+    - http
+    - https
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - GET
+    name: setting-dev-get
+    path_handling: v0
+    paths:
+    - /dev/settings
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: setting-dev-post
+    path_handling: v0
+    paths:
+    - /dev/settings
+    plugins:
+    - config:
+        add:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        append:
+          body: []
+          headers: []
+          querystring: []
+        http_method: null
+        remove:
+          body: []
+          headers:
+          - Request-Kong-Secret
+          querystring: []
+        rename:
+          body: []
+          headers: []
+          querystring: []
+        replace:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+          uri: null
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
+  host: ${{ env "DECK_NEON_USER_SETTING_HOST_STG" }}
+  name: setting-stg
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      add:
+        body: []
+        headers: []
+        querystring: []
+      append:
+        body: []
+        headers: []
+        querystring: []
+      http_method: null
+      remove:
+        body: []
+        headers:
+        - Request-Kong-Secret
+        querystring: []
+      rename:
+        body: []
+        headers: []
+        querystring: []
+      replace:
+        body: []
+        headers: []
+        querystring: []
+        uri: null
+    enabled: true
+    name: request-transformer
+    protocols:
+    - grpc
+    - grpcs
+    - http
+    - https
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - GET
+    name: setting-stg-get
+    path_handling: v0
+    paths:
+    - /stg/settings
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: setting-stg-post
+    path_handling: v0
+    paths:
+    - /stg/settings
+    plugins:
+    - config:
+        add:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        append:
+          body: []
+          headers: []
+          querystring: []
+        http_method: null
+        remove:
+          body: []
+          headers:
+          - Request-Kong-Secret
+          querystring: []
+        rename:
+          body: []
+          headers: []
+          querystring: []
+        replace:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+          uri: null
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
+  host: ${{ env "DECK_NEON_USER_SETTING_HOST_TEST" }}
+  name: setting-test
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      add:
+        body: []
+        headers: []
+        querystring: []
+      append:
+        body: []
+        headers: []
+        querystring: []
+      http_method: null
+      remove:
+        body: []
+        headers:
+        - Request-Kong-Secret
+        querystring: []
+      rename:
+        body: []
+        headers: []
+        querystring: []
+      replace:
+        body: []
+        headers: []
+        querystring: []
+        uri: null
+    enabled: true
+    name: request-transformer
+    protocols:
+    - grpc
+    - grpcs
+    - http
+    - https
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - GET
+    name: setting-test-get
+    path_handling: v0
+    paths:
+    - /test/settings
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: setting-test-post
+    path_handling: v0
+    paths:
+    - /test/settings
+    plugins:
+    - config:
+        add:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        append:
+          body: []
+          headers: []
+          querystring: []
+        http_method: null
+        remove:
+          body: []
+          headers:
+          - Request-Kong-Secret
+          querystring: []
+        rename:
+          body: []
+          headers: []
+          querystring: []
+        replace:
+          body: []
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+          uri: null
+      enabled: true
+      name: request-transformer
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  write_timeout: 60000
 upstreams:
 - algorithm: round-robin
   hash_fallback: none
