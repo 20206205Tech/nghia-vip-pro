@@ -21,7 +21,7 @@ data "supabase_apikeys" "this" {
 resource "supabase_settings" "this" {
   project_ref = supabase_project.this.id
 
-  auth = jsonencode({
+  auth = jsonencode(merge({
     # # Mặc định là 1 giờ, cấu hình 12 giờ = 43200 giây
     # jwt_exp = 43200
 
@@ -96,5 +96,8 @@ resource "supabase_settings" "this" {
         <p style="font-size: 14px; color: #999; margin-top: 20px;">Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.</p>
       </div>
     EOT
-  })
+    },
+    # Bỏ trống thì không gửi mục này lên, giữ nguyên cấu hình đang có trên Supabase
+    var.anonymous_sign_ins == null ? {} : { external_anonymous_users_enabled = var.anonymous_sign_ins }
+  ))
 }
