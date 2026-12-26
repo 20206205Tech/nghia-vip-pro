@@ -431,7 +431,7 @@ services:
 - connect_timeout: 60000
   enabled: true
   host: ${{ env "DECK_NEON_USER_SETTING_HOST_DEV" }}
-  name: setting-dev
+  name: user-setting-dev
   path: /neondb/rest/v1/settings
   plugins:
   - config:
@@ -473,10 +473,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - GET
-    name: setting-dev-get
+    name: user-setting-dev-get
     path_handling: v0
     paths:
-    - /dev/settings
+    - /dev/user-settings
     preserve_host: false
     protocols:
     - http
@@ -488,10 +488,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - POST
-    name: setting-dev-post
+    name: user-setting-dev-post
     path_handling: v0
     paths:
-    - /dev/settings
+    - /dev/user-settings
     plugins:
     - config:
         add:
@@ -540,7 +540,7 @@ services:
 - connect_timeout: 60000
   enabled: true
   host: ${{ env "DECK_NEON_USER_SETTING_HOST_STG" }}
-  name: setting-stg
+  name: user-setting-stg
   path: /neondb/rest/v1/settings
   plugins:
   - config:
@@ -582,10 +582,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - GET
-    name: setting-stg-get
+    name: user-setting-stg-get
     path_handling: v0
     paths:
-    - /stg/settings
+    - /stg/user-settings
     preserve_host: false
     protocols:
     - http
@@ -597,10 +597,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - POST
-    name: setting-stg-post
+    name: user-setting-stg-post
     path_handling: v0
     paths:
-    - /stg/settings
+    - /stg/user-settings
     plugins:
     - config:
         add:
@@ -649,7 +649,7 @@ services:
 - connect_timeout: 60000
   enabled: true
   host: ${{ env "DECK_NEON_USER_SETTING_HOST_TEST" }}
-  name: setting-test
+  name: user-setting-test
   path: /neondb/rest/v1/settings
   plugins:
   - config:
@@ -691,10 +691,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - GET
-    name: setting-test-get
+    name: user-setting-test-get
     path_handling: v0
     paths:
-    - /test/settings
+    - /test/user-settings
     preserve_host: false
     protocols:
     - http
@@ -706,10 +706,10 @@ services:
   - https_redirect_status_code: 426
     methods:
     - POST
-    name: setting-test-post
+    name: user-setting-test-post
     path_handling: v0
     paths:
-    - /test/settings
+    - /test/user-settings
     plugins:
     - config:
         add:

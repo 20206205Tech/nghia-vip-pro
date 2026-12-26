@@ -187,12 +187,12 @@ call "Khách gửi góp ý" 201 khach POST "/$env/feedback" "$content"
 call "Đọc góp ý, không có route" 404 A GET "/$env/feedback"
 call "Góp ý không có token" "$no_token" khong-token POST "/$env/feedback" "$content"
 # Kong tự thêm on_conflict và Prefer, người gọi không cần biết
-call "A ghi đè cài đặt" "200|201" A POST "/$env/settings" '{"key":"theme","value":"qua-kong"}'
+call "A ghi đè cài đặt" "200|201" A POST "/$env/user-settings" '{"key":"theme","value":"qua-kong"}'
 body_want='[{"key":"theme","value":"qua-kong"}]'
-call "A đọc lại cài đặt" 200 A GET "/$env/settings?select=key,value"
-call "Khách ẩn danh lưu cài đặt" "$denied" khach POST "/$env/settings" '{"key":"theme","value":"x"}'
-call "Cài đặt không có token" "$no_token" khong-token GET "/$env/settings"
-call "Xoá cài đặt, không có route" 404 A DELETE "/$env/settings"
+call "A đọc lại cài đặt" 200 A GET "/$env/user-settings?select=key,value"
+call "Khách ẩn danh lưu cài đặt" "$denied" khach POST "/$env/user-settings" '{"key":"theme","value":"x"}'
+call "Cài đặt không có token" "$no_token" khong-token GET "/$env/user-settings"
+call "Xoá cài đặt, không có route" 404 A DELETE "/$env/user-settings"
 
 echo
 rows=$(sql service-feedback <<< "SELECT string_agg(user_id, ' ' ORDER BY id) FROM feedback WHERE content = :'marker';")

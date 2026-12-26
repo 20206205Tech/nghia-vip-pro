@@ -29,7 +29,7 @@ mask "$id"
 routes=()
 for env in dev test stg prod; do routes+=("service-feedback FEEDBACK feedback $env"); done
 # Prod chưa có bảng settings
-for env in dev test stg; do routes+=("service-user-setting USER_SETTING settings $env"); done
+for env in dev test stg; do routes+=("service-user-setting USER_SETTING user-settings $env"); done
 
 # Lấy đủ mọi địa chỉ rồi mới ghi, để không ghi dở dang
 hosts=()
