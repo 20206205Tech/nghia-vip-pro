@@ -55,3 +55,4 @@
 2026_12_26_17_49_14: Góp ý lấy mã user thẳng từ token, sửa lỗi gửi lúc được lúc không
 2026_12_26_17_59_13: Gửi góp ý qua Kong: /dev, /test, /stg
 2026_12_26_18_07_24: Tự deploy Kong lên Render qua Render API
+2026_12_26_18_14_26: Deploy Render: chờ được cả khi Render đang bận bản khác
