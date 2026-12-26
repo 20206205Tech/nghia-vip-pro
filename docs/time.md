@@ -50,3 +50,4 @@
 2026_12_26_16_51_24: Cho web gửi góp ý qua Neon Data API bằng token Supabase
 2026_12_26_17_01_20: Tự bật Neon Data API trên dev, test, stg khi merge, dùng token đăng nhập của Supabase
 2026_12_26_17_16_02: Bật đăng nhập ẩn danh trên Supabase dev, test, stg để khách gửi được góp ý
+2026_12_26_17_30_00: Tự gửi thử góp ý trên dev sau mỗi lần migrate
