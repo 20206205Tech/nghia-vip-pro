@@ -1,4 +1,5 @@
-# Tìm bí mật (token, mật khẩu, khoá) bị commit nhầm, quét toàn bộ lịch sử của nhánh.
+# Tìm bí mật (token, mật khẩu, khoá) bị commit nhầm.
+# PR chỉ quét các commit của PR; main quét toàn bộ lịch sử.
 # Báo đỏ thì bí mật đã lộ vì repo public: đổi giá trị mới ngay, xoá khỏi code là chưa đủ.
 name: gitleaks
 
@@ -29,4 +30,7 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
           echo "$SHA256  $file" | sha256sum -c -
           tar xzf "$file" -C "$RUNNER_TEMP" gitleaks
-      - run: '"$RUNNER_TEMP/gitleaks" git --log-opts=HEAD --redact --verbose --no-banner'
+      # Trong PR, HEAD là commit merge thử vào main: HEAD^1..HEAD là các commit của PR
+      - run: '"$RUNNER_TEMP/gitleaks" git --log-opts="$RANGE" --redact --verbose --no-banner'
+        env:
+          RANGE: ${{ github.event_name == 'pull_request' && 'HEAD^1..HEAD' || 'HEAD' }}
