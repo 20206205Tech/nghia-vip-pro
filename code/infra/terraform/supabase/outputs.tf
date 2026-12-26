@@ -10,11 +10,13 @@ locals {
 output "project_refs" {
   description = "Project ref (ID) của các project Supabase theo môi trường"
   value       = local.project_refs
+  sensitive   = true # log công khai, xem bằng terraform output -json project_refs
 }
 
 output "api_urls" {
   description = "URL API của các project Supabase theo môi trường"
   value       = { for env, ref in local.project_refs : env => "https://${ref}.supabase.co" }
+  sensitive   = true
 }
 
 output "anon_keys" {
