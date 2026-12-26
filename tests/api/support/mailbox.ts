@@ -25,9 +25,10 @@ export function createMailbox(env: string) {
         await client.mailboxOpen(all, { readOnly: true });
         const found = await client.search({ to: address }, { uid: true });
         const uid = found ? found.at(-1) : undefined;
-        const message = uid ? await client.fetchOne(String(uid), { source: true }, { uid: true }) : false;
-        if (message && message.source) {
-          const mail = await simpleParser(message.source);
+        const message = uid ? await client.fetchOne(String(uid), { source: true }, { uid: true }) : undefined;
+        const source = message ? message.source : undefined;
+        if (source) {
+          const mail = await simpleParser(source);
           return { subject: mail.subject ?? '', html: mail.html || '' };
         }
         await new Promise((resolve) => setTimeout(resolve, 3000));
