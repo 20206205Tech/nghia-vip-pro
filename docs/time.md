@@ -59,3 +59,4 @@
 2026_12_26_18_26_34: Khoá action bên ngoài theo mã commit
 2026_12_26_18_33_25: Mở góp ý cho prod: đăng nhập ẩn danh và /prod/feedback
 2026_12_26_18_41_44: Bảng lưu cài đặt của user, chỉ user đã đăng nhập
+2026_12_26_18_41_44: Thêm project Neon service-user-setting lưu cài đặt của user
