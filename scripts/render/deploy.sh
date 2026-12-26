@@ -52,8 +52,10 @@ for _ in $(seq 90); do
   now=$(render GET "/services/$id/deploys/$deploy" | jq -r .status)
   [[ "$now" = "$status" ]] || echo "Render: $now"
   status=$now
-  case "$status" in live|*failed|canceled|deactivated) break ;; esac
-  sleep "${RETRY_WAIT:-8}"
+  case "$status" in
+    live|*failed|canceled|deactivated) break ;;
+    *) sleep "${RETRY_WAIT:-8}" ;;
+  esac
 done
 [[ "$status" = live ]] || { echo "::error::Deploy chưa xong: $status. Xem log trên Render"; exit 1; }
 
