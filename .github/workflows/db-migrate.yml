@@ -1,0 +1,77 @@
+# Migration database bằng dbmate (code/db/<database>/migrations).
+# - PR: chạy thử up -> rollback -> up trên Postgres tạm, không đụng Neon.
+# - Merge vào main: chạy trên dev -> test -> stg. KHÔNG tự chạy prod.
+# - prod, xem trạng thái, rollback: chạy tay (Run workflow) sau khi đã thử trên stg.
+name: db-migrate
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["code/db/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
+  push:
+    branches: [main]
+    paths: ["code/db/**", "scripts/db/**", ".github/workflows/db-migrate.yml"]
+  workflow_dispatch:
+    inputs:
+      database:
+        description: Database
+        type: choice
+        options: [service-feedback]
+      environment:
+        description: Môi trường
+        type: choice
+        options: [dev, test, stg, prod]
+      command:
+        description: Lệnh (rollback chỉ lùi 1 migration)
+        type: choice
+        options: [status, migrate, rollback]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18 # cùng bản với Neon
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust # database tạm, chỉ sống trong job
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/db/install-dbmate.sh "$RUNNER_TEMP/bin"
+      - run: PATH="$RUNNER_TEMP/bin:$PATH" bash scripts/db/check.sh
+        env:
+          CHECK_DATABASE_URL: postgres://postgres@localhost:5432
+
+  migrate:
+    needs: check
+    # Chạy tay từ nhánh khác main bị bỏ qua, để file chưa duyệt không vào database
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: db-migrate
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+      - run: bash scripts/db/install-dbmate.sh "$RUNNER_TEMP/bin"
+      - name: Run dbmate
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+          DATABASE: ${{ inputs.database }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          COMMAND: ${{ inputs.command }}
+        run: |
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            bash scripts/db/migrate.sh "$DATABASE" "$ENVIRONMENT" "$COMMAND"
+            exit
+          fi
+          for env in dev test stg; do
+            bash scripts/db/migrate.sh service-feedback "$env" migrate
+          done
