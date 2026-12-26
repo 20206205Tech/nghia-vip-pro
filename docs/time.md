@@ -63,3 +63,4 @@
 2026_12_26_18_52_13: Quy tắc Sonar: PR phải 0 lỗi trước khi nhờ approve
 2026_12_26_18_55_57: Cài đặt của user qua Kong, và thử tự động cả hai API trên dev, test, stg
 2026_12_26_19_07_32: Test API góp ý và cài đặt của user bằng Playwright, thay script curl
+2026_12_26_19_17_18: Tạo database lưu tiến độ ôn thi xe máy và cho trang motorbike đăng nhập Google ở dev

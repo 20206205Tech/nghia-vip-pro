@@ -13,6 +13,7 @@
 locals {
   default_callback = "https://20206205tech.github.io/auth-callback"
   local_callback   = "http://localhost:3000/auth/callback"
+  motorbike_url    = "https://motorbike-ten.vercel.app/" # Trang ôn thi A1 (repo nghiavv58/motorbike), đăng nhập Google
 
   smtp_common = {
     host        = var.SMTP_HOST
@@ -33,7 +34,7 @@ module "dev" {
   database_password = var.SUPABASE_DB_PASSWORD_DEV
 
   site_url     = local.local_callback
-  allowed_uris = [local.default_callback]
+  allowed_uris = [local.default_callback, local.motorbike_url]
 
   google_client_id     = var.GOOGLE_CLIENT_ID_DEV
   google_client_secret = var.GOOGLE_CLIENT_SECRET_DEV
