@@ -31,25 +31,18 @@ done
 db=$(neon "/projects/$id/connection_uri?branch_id=$br&database_name=neondb&role_name=neondb_owner&pooled=false" | jq -r .uri); mask "$db"
 PGPASSWORD=$(sed -nE 's#^[^:]+://[^:]+:([^@]+)@.*#\1#p' <<< "$db"); export PGPASSWORD; mask "$PGPASSWORD"
 u=$(sed -E 's#^([^:]+://[^:]+):[^@]+@#\1@#' <<< "$db")
-psql -X -q -v ON_ERROR_STOP=1 -d "$u" <<'EOF'
-SELECT extname, extversion FROM pg_extension;
-CREATE FUNCTION try_expr(e text) RETURNS text LANGUAGE plpgsql SET search_path = pg_catalog AS $$ DECLARE r text; BEGIN EXECUTE 'select (' || e || ')::text' INTO r; RETURN coalesce(left(r, 60), 'NULL'); EXCEPTION WHEN OTHERS THEN RETURN 'LỖI ' || SQLERRM; END $$;
-CREATE FUNCTION probe() RETURNS jsonb LANGUAGE sql SET search_path = pg_catalog AS $$ SELECT jsonb_object_agg(e, public.try_expr(e)) FROM unnest(ARRAY[
- 'current_user','session_user','auth.user_id()','auth.uid()','auth.jwt()','auth.session()',
- 'length(current_setting(''request.jwt.claims'',true))','current_setting(''request.jwt.claims'',true)::json->>''sub''','current_setting(''request.jwt.claim.sub'',true)',
- 'length(current_setting(''request.jwt'',true))','length(current_setting(''pg_session_jwt.jwt'',true))','length(current_setting(''pg_session_jwt.jwk'',true))','length(current_setting(''request.headers'',true))','current_setting(''role'',true)']) e $$;
-CREATE FUNCTION probe_def() RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog AS $$ SELECT public.probe() $$;
-EOF
-send PATCH "/branches/$br/data-api/neondb" '{}' >/dev/null
+ep=$(neon "/projects/$id/branches/$br/endpoints" | jq -r '.endpoints[0].id')
+restart() {
+  send POST "/endpoints/$ep/restart" > /dev/null
+  for _ in $(seq 20); do sleep 2; [[ $(neon "/projects/$id/endpoints/$ep" | jq -r '.endpoint.pending_state // "xong"') = xong ]] && break; done
+}
 curl -sSf -H "apikey: $anon" -H 'Content-Type: application/json' -d '{}' "https://$ref.supabase.co/auth/v1/signup" > "$tmp/s"
 user=$(jq -r .user.id "$tmp/s"); jwt=$(jq -r .access_token "$tmp/s"); mask "$jwt"; mask "$user"
 req() { curl -sS --max-time 30 -w ' [%{http_code}]\n' -H "Authorization: Bearer $jwt" -H 'Content-Type: application/json' -H 'Prefer: return=minimal' -d "$2" "$api$1"; }
-for _ in $(seq 8); do req /rpc/probe '{}' > "$tmp/p"; grep -q '\[200\]' "$tmp/p" && break; sleep 3; done
-echo "== quyền người gọi"; cat "$tmp/p"; echo "== quyền chủ database"; req /rpc/probe_def '{}'
-echo "== gửi góp ý, bản hiện tại"; req /feedback '{"content":"debug"}'
-echo "== gửi góp ý, đọc request.jwt.claims"
-psql -X -q -v ON_ERROR_STOP=1 -d "$u" <<'EOF'
-CREATE OR REPLACE FUNCTION current_user_id() RETURNS text LANGUAGE sql STABLE SECURITY INVOKER SET search_path = pg_catalog, pg_temp AS $$ SELECT nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub' $$;
-EOF
-req /feedback '{"content":"debug"}'
-echo "khớp mã khách: $(psql -X -At -v u="$user" -d "$u" <<< "select count(*) from feedback where user_id = :'u'")"
+for _ in $(seq 10); do curl -sS -o /dev/null -w '%{http_code}' "$api/" | grep -q 401 && break; sleep 3; done
+restart; echo "== bản đang có trên dev, kết nối mới, gửi 4 lần"; for _ in 1 2 3 4; do req /feedback '{"content":"cu"}'; done
+psql -X -q -v ON_ERROR_STOP=1 -d "$u" -f scripts/db/debug.sql
+restart; echo "== bản sửa, kết nối mới, gửi 4 lần"; for _ in 1 2 3 4; do req /feedback '{"content":"moi"}'; done
+restart; echo "== bản sửa, khởi động lại lần nữa"; for _ in 1 2; do req /feedback '{"content":"moi"}'; done
+echo "== giả danh"; req /feedback '{"content":"moi","user_id":"nguoi-khac"}'
+echo "bản sửa lưu được: $(psql -X -At -v u="$user" -d "$u" <<< "select count(*) filter (where user_id = :'u') || ' đúng mã khách / ' || count(*) || ' tổng' from feedback where content = 'moi'")"
