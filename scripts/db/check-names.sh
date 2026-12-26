@@ -2,6 +2,7 @@
 # Kiểm tra tên file migration, không cần database. Tên đúng: YYYYMMDDHHMMSS_<mo_ta>.sql
 #   - version (14 số đầu) là thời gian có thật và không trùng: dbmate chỉ nhìn version,
 #     hai file trùng version thì một file bị bỏ qua hoặc lỗi
+#   - file nằm ngay trong <database>/: dbmate không đọc thư mục con, file ở đó bị bỏ qua mà không báo lỗi
 #   - phần mô tả không trùng nhau, kể cả chỉ khác dấu gạch dưới (create_feedback / createfeedback)
 set -euo pipefail
 root="${1:-database/migrations}"
@@ -12,10 +13,12 @@ fail() {
   failed=1
 }
 
-for dir in "$root"/*/migrations; do
+for dir in "$root"/*/; do
+  dir="${dir%/}"
   declare -A versions=() names=()
   while IFS= read -r file; do
     base=$(basename "$file")
+    [[ "$(dirname "$file")" = "$dir" ]] || fail "$file" "$base phải nằm ngay trong $dir, dbmate không đọc thư mục con"
     if [[ ! "$base" =~ ^([0-9]{14})_([a-z0-9]+(_[a-z0-9]+)*)\.sql$ ]]; then
       fail "$file" "$base sai mẫu YYYYMMDDHHMMSS_mo_ta.sql (chữ thường không dấu, số, gạch dưới)"
       continue
