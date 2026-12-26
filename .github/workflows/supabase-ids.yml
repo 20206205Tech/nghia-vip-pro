@@ -1,80 +1,106 @@
-# Xem Project ID (project ref) các project Supabase và gọi endpoint auth của từng project.
-# - Chạy tay (workflow_dispatch) hoặc tự chạy mỗi ngày 07:00 giờ Việt Nam (schedule)
-#   để project Supabase Free có hoạt động, tránh bị tạm dừng.
-# - Chỉ đọc `terraform output` từ state trên Terraform Cloud, không plan/apply.
+# Giữ 4 project Supabase Free có hoạt động để không bị tạm dừng, và báo lỗi khi có project ngừng chạy.
+# - Tự chạy 2 lần mỗi ngày (07:17 và 19:17 giờ Việt Nam, GitHub có thể chạy trễ vài giờ) hoặc chạy tay.
+# - Không dùng Terraform Cloud: trước đây lỗi `terraform init` làm lệnh ping không được chạy (10-14/12/2026).
+# - Chỉ đọc, không thay đổi gì trên Supabase.
 name: supabase-ids
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 0 * * *" # 00:00 UTC = 07:00 giờ Việt Nam
+    - cron: "17 0,12 * * *"
 
 permissions:
   contents: read
 
+concurrency:
+  group: supabase-ids
+  cancel-in-progress: false
+
+env:
+  # Project ID (project ref, không phải bí mật). Tạo lại project nào thì sửa ID ở đây,
+  # lấy bằng `terraform output project_refs` trong code/infra/terraform/supabase.
+  PROJECTS: |
+    dev rbvhroljcbattsialfvx
+    stg xezejkfevftcpzvbxfpr
+    test kaqvolyjxpqfcebuewjp
+    prod ayrdqylcbzilbjuueeyp
+
 jobs:
   supabase-ids:
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./code/infra/terraform/supabase
-
-    env:
-      TF_IN_AUTOMATION: "true"
-      AUTH_REDIRECT_TO: https://20206205tech.github.io/auth-callback
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Install Doppler CLI
-        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
-
-      # Lấy TF_API_TOKEN để đọc state trên Terraform Cloud
-      - name: Load needed secrets from Doppler
-        working-directory: ${{ github.workspace }}
-        env:
-          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
-        run: bash scripts/infra/terraform/doppler-tf-env.sh "code/infra/terraform/supabase"
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4
-        with:
-          terraform_version: "1.7.0"
-          terraform_wrapper: false
-
-      - name: Terraform Init
-        run: terraform init -input=false
-
-      - name: Show Supabase project IDs
-        run: |
-          terraform output -json project_refs > "$RUNNER_TEMP/project_refs.json"
-          {
-            echo "## Supabase project IDs"
-            echo
-            echo "| Môi trường | Project ID | URL |"
-            echo "|---|---|---|"
-            jq -r 'to_entries[] | "| \(.key) | `\(.value)` | https://\(.value).supabase.co |"' "$RUNNER_TEMP/project_refs.json"
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-
-      # Gọi /auth/v1/authorize (Google) của từng project, không theo redirect.
-      # Project hoạt động bình thường trả về 302; mã khác thì job fail.
+      # Không cần secret, chạy trước để lỗi Doppler không chặn được bước này.
+      # Project hoạt động bình thường trả về 302 (chuyển sang Google).
       - name: Ping Supabase auth
+        env:
+          AUTH_REDIRECT_TO: https://20206205tech.github.io/auth-callback
         run: |
           failed=0
           {
-            echo
             echo "## Ping /auth/v1/authorize"
             echo
-            echo "| Môi trường | HTTP |"
-            echo "|---|---|"
+            echo "| Môi trường | Project ID | HTTP |"
+            echo "|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
-          while IFS=$'\t' read -r env ref; do
+          while read -r env ref; do
+            [ -n "$ref" ] || continue
             url="https://${ref}.supabase.co/auth/v1/authorize?provider=google&redirect_to=${AUTH_REDIRECT_TO}"
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$url" || true)
+            for attempt in 1 2 3; do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)
+              [ "$code" = "302" ] && break
+              [ "$attempt" = 3 ] || sleep 10
+            done
             echo "$env $ref -> $code"
-            echo "| $env | $code |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| $env | \`$ref\` | $code |" >> "$GITHUB_STEP_SUMMARY"
             [ "$code" = "302" ] || { echo "::error::$env ($ref) trả về $code"; failed=1; }
-          done < <(jq -r 'to_entries[] | "\(.key)\t\(.value)"' "$RUNNER_TEMP/project_refs.json")
-          exit $failed
+          done <<< "$PROJECTS"
+          exit "$failed"
+
+      # Các bước dưới vẫn chạy khi ping lỗi, để project còn sống vẫn được đọc database
+      - name: Install Doppler CLI
+        if: ${{ !cancelled() }}
+        uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4
+
+      # Ping auth có thể không được tính là hoạt động của database, nên chạy thêm `select 1`
+      # qua Management API, bằng SUPABASE_ACCESS_TOKEN_<ENV> trong Doppler.
+      - name: Read Supabase database
+        if: ${{ !cancelled() }}
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          failed=0
+          api="https://api.supabase.com/v1/projects"
+          {
+            echo
+            echo "## Database"
+            echo
+            echo "| Môi trường | Trạng thái | select 1 (HTTP) |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          while read -r env ref; do
+            [ -n "$ref" ] || continue
+            token=$(doppler secrets get "SUPABASE_ACCESS_TOKEN_${env^^}" --plain </dev/null 2>/dev/null || true)
+            if [ -z "$token" ]; then
+              echo "::error::Không lấy được SUPABASE_ACCESS_TOKEN_${env^^} từ Doppler"
+              failed=1
+              continue
+            fi
+            echo "::add-mask::$token"
+            # Token đưa qua file header, không nằm trong tham số dòng lệnh
+            header="$RUNNER_TEMP/header"
+            (umask 077; printf 'Authorization: Bearer %s\n' "$token" > "$header")
+            status=$(curl -sS --retry 2 --retry-delay 5 --max-time 20 -H "@$header" "$api/$ref" </dev/null |
+              jq -r '.status // .message // "unknown"' 2>/dev/null || true)
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -H "@$header" \
+              -H 'Content-Type: application/json' -d '{"query":"select 1"}' "$api/$ref/database/query" </dev/null || true)
+            rm -f "$header"
+            echo "$env $ref: status=${status:-unknown} select=$code"
+            echo "| $env | ${status:-unknown} | $code |" >> "$GITHUB_STEP_SUMMARY"
+            case "$code" in
+              2??) ;;
+              *) echo "::error::$env ($ref) không đọc được database: trạng thái ${status:-unknown}, HTTP $code"; failed=1 ;;
+            esac
+          done <<< "$PROJECTS"
+          exit "$failed"
