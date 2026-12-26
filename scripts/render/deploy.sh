@@ -46,7 +46,14 @@ done
 
 commit=$(git rev-parse HEAD)
 deploy=$(render POST "/services/$id/deploys" "$(jq -nc --arg commit "$commit" '{commitId: $commit}')" | jq -r '.id // empty')
-[[ -n "$deploy" ]] || { echo "::error::Render nhận lệnh nhưng chưa tạo bản deploy, xem trên Render"; exit 1; }
+# Đang có bản khác chạy thì Render chỉ xếp hàng, không trả mã deploy: tìm bản mới nhất của commit này
+for _ in $(seq 30); do
+  [[ -z "$deploy" ]] || break
+  sleep "${RETRY_WAIT:-5}"
+  deploy=$(render GET "/services/$id/deploys?limit=10" |
+    jq -r --arg commit "$commit" 'first(.[].deploy | select(.commit.id == $commit) | .id) // empty')
+done
+[[ -n "$deploy" ]] || { echo "::error::Render nhận lệnh nhưng không thấy bản deploy của commit này, xem trên Render"; exit 1; }
 status=""
 for _ in $(seq 90); do
   now=$(render GET "/services/$id/deploys/$deploy" | jq -r .status)
