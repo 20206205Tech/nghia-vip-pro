@@ -1,7 +1,6 @@
 _format_version: "3.0"
 plugins:
 - config:
-    allow: []
     deny:
     - Assetnote
     - python-httpx
@@ -10,25 +9,12 @@ plugins:
     - .*Scrapy.*
   enabled: true
   name: bot-detection
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 - config:
     echo_downstream: true
-    generator: uuid#counter
     header_name: request-id
   enabled: true
   name: correlation-id
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 - config:
-    credentials: false
-    exposed_headers: null
     headers:
     - Authorization
     - Content-Type
@@ -40,1609 +26,576 @@ plugins:
     origins:
     - https://motorbike-ten.vercel.app
     - http://localhost:3000
-    preflight_continue: false
-    private_network: false
   enabled: true
   name: cors
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 - config:
-    day: null
-    error_code: 429
-    error_message: API rate limit exceeded
-    fault_tolerant: true
-    header_name: null
-    hide_client_headers: false
-    hour: null
-    limit_by: consumer
     minute: 300
-    month: null
-    path: null
-    policy: local
-    redis:
-      database: 0
-      host: null
-      password: null
-      port: 6379
-      server_name: null
-      ssl: false
-      ssl_verify: false
-      timeout: 2000
-      username: null
-    redis_database: 0
-    redis_host: null
-    redis_password: null
-    redis_port: 6379
-    redis_server_name: null
-    redis_ssl: false
-    redis_ssl_verify: false
-    redis_timeout: 2000
-    redis_username: null
-    second: null
-    sync_rate: -1
-    year: null
   enabled: true
   name: rate-limiting
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 - config:
     allowed_payload_size: 10
-    require_content_length: false
-    size_unit: megabytes
   enabled: true
   name: request-size-limiting
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 - config:
     add:
-      body: []
       headers:
       - Request-Kong-Secret:${{ env "DECK_REQUEST_KONG_SECRET" }}
-      querystring: []
-    append:
-      body: []
-      headers: []
-      querystring: []
-    http_method: null
     remove:
-      body: []
       headers:
       - Request-Kong-Secret
-      querystring: []
-    rename:
-      body: []
-      headers: []
-      querystring: []
-    replace:
-      body: []
-      headers: []
-      querystring: []
-      uri: null
   enabled: true
   name: request-transformer
-  protocols:
-  - grpc
-  - grpcs
-  - http
-  - https
 routes:
-- https_redirect_status_code: 426
-  name: block-favicon
-  path_handling: v0
+- name: block-favicon
   paths:
   - /favicon.ico
   plugins:
   - config:
-      body: null
-      content_type: null
-      echo: false
       message: No favicon
       status_code: 200
-      trigger: null
     enabled: true
     name: request-termination
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
-  preserve_host: false
-  protocols:
-  - http
-  - https
-  regex_priority: 0
-  request_buffering: true
-  response_buffering: true
-  strip_path: true
 services:
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_SUPABASE_HOST_DEV" }}
+- host: ${{ env "DECK_SUPABASE_HOST_DEV" }}
   name: auth-dev
   path: /auth/v1
   plugins:
   - config:
       add:
-        body: []
         headers:
         - apikey:${{ env "DECK_SUPABASE_ANON_KEY_DEV" }}
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
         - apikey
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     - POST
     name: auth-dev
-    path_handling: v0
     paths:
     - /dev/auth
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_SUPABASE_HOST_STG" }}
+- host: ${{ env "DECK_SUPABASE_HOST_STG" }}
   name: auth-stg
   path: /auth/v1
   plugins:
   - config:
       add:
-        body: []
         headers:
         - apikey:${{ env "DECK_SUPABASE_ANON_KEY_STG" }}
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
         - apikey
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     - POST
     name: auth-stg
-    path_handling: v0
     paths:
     - /stg/auth
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_SUPABASE_HOST_TEST" }}
+- host: ${{ env "DECK_SUPABASE_HOST_TEST" }}
   name: auth-test
   path: /auth/v1
   plugins:
   - config:
       add:
-        body: []
         headers:
         - apikey:${{ env "DECK_SUPABASE_ANON_KEY_TEST" }}
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
         - apikey
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     - POST
     name: auth-test
-    path_handling: v0
     paths:
     - /test/auth
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_FEEDBACK_HOST_DEV" }}
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_DEV" }}
   name: feedback-dev
   path: /neondb/rest/v1/feedback
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - OPTIONS
     - POST
     name: feedback-dev
-    path_handling: v0
     paths:
     - /dev/feedback
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_FEEDBACK_HOST_PROD" }}
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_PROD" }}
   name: feedback-prod
   path: /neondb/rest/v1/feedback
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - OPTIONS
     - POST
     name: feedback-prod
-    path_handling: v0
     paths:
     - /prod/feedback
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_FEEDBACK_HOST_STG" }}
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_STG" }}
   name: feedback-stg
   path: /neondb/rest/v1/feedback
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - OPTIONS
     - POST
     name: feedback-stg
-    path_handling: v0
     paths:
     - /stg/feedback
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_FEEDBACK_HOST_TEST" }}
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_TEST" }}
   name: feedback-test
   path: /neondb/rest/v1/feedback
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - OPTIONS
     - POST
     name: feedback-test
-    path_handling: v0
     paths:
     - /test/feedback
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: httpbin-upstream
+- host: httpbin-upstream
   name: httpbin
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    name: httpbin_route
-    path_handling: v0
+  - name: httpbin_route
     paths:
     - /api/httpbin
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_DEV" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_DEV" }}
   name: motorbike-answers-dev
   path: /neondb/rest/v1/answers
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-answers-dev-get
-    path_handling: v0
     paths:
     - /dev/motorbike/answers
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-answers-dev-post
-    path_handling: v0
     paths:
     - /dev/motorbike/answers
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
   name: motorbike-answers-stg
   path: /neondb/rest/v1/answers
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-answers-stg-get
-    path_handling: v0
     paths:
     - /stg/motorbike/answers
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-answers-stg-post
-    path_handling: v0
     paths:
     - /stg/motorbike/answers
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
   name: motorbike-answers-test
   path: /neondb/rest/v1/answers
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-answers-test-get
-    path_handling: v0
     paths:
     - /test/motorbike/answers
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-answers-test-post
-    path_handling: v0
     paths:
     - /test/motorbike/answers
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,question_id
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_DEV" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_DEV" }}
   name: motorbike-exams-dev
   path: /neondb/rest/v1/exam_results
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-exams-dev-get
-    path_handling: v0
     paths:
     - /dev/motorbike/exams
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-exams-dev-post
-    path_handling: v0
     paths:
     - /dev/motorbike/exams
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
   name: motorbike-exams-stg
   path: /neondb/rest/v1/exam_results
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-exams-stg-get
-    path_handling: v0
     paths:
     - /stg/motorbike/exams
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-exams-stg-post
-    path_handling: v0
     paths:
     - /stg/motorbike/exams
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
   name: motorbike-exams-test
   path: /neondb/rest/v1/exam_results
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - DELETE
     - GET
     - OPTIONS
     name: motorbike-exams-test-get
-    path_handling: v0
     paths:
     - /test/motorbike/exams
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: motorbike-exams-test-post
-    path_handling: v0
     paths:
     - /test/motorbike/exams
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,exam_key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_USER_SETTING_HOST_DEV" }}
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_DEV" }}
   name: user-setting-dev
   path: /neondb/rest/v1/settings
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     name: user-setting-dev-get
-    path_handling: v0
     paths:
     - /dev/user-settings
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: user-setting-dev-post
-    path_handling: v0
     paths:
     - /dev/user-settings
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_USER_SETTING_HOST_STG" }}
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_STG" }}
   name: user-setting-stg
   path: /neondb/rest/v1/settings
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     name: user-setting-stg-get
-    path_handling: v0
     paths:
     - /stg/user-settings
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: user-setting-stg-post
-    path_handling: v0
     paths:
     - /stg/user-settings
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
-- connect_timeout: 60000
-  enabled: true
-  host: ${{ env "DECK_NEON_USER_SETTING_HOST_TEST" }}
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_TEST" }}
   name: user-setting-test
   path: /neondb/rest/v1/settings
   plugins:
   - config:
-      add:
-        body: []
-        headers: []
-        querystring: []
-      append:
-        body: []
-        headers: []
-        querystring: []
-      http_method: null
       remove:
-        body: []
         headers:
         - Request-Kong-Secret
-        querystring: []
-      rename:
-        body: []
-        headers: []
-        querystring: []
-      replace:
-        body: []
-        headers: []
-        querystring: []
-        uri: null
     enabled: true
     name: request-transformer
-    protocols:
-    - grpc
-    - grpcs
-    - http
-    - https
   port: 443
   protocol: https
-  read_timeout: 60000
-  retries: 5
   routes:
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - GET
     - OPTIONS
     name: user-setting-test-get
-    path_handling: v0
     paths:
     - /test/user-settings
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  - https_redirect_status_code: 426
-    methods:
+  - methods:
     - POST
     name: user-setting-test-post
-    path_handling: v0
     paths:
     - /test/user-settings
     plugins:
     - config:
         add:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-        append:
-          body: []
-          headers: []
-          querystring: []
-        http_method: null
         remove:
-          body: []
           headers:
           - Request-Kong-Secret
-          querystring: []
-        rename:
-          body: []
-          headers: []
-          querystring: []
         replace:
-          body: []
           headers:
           - Prefer:resolution=merge-duplicates
           querystring:
           - on_conflict:user_id,key
-          uri: null
       enabled: true
       name: request-transformer
-      protocols:
-      - grpc
-      - grpcs
-      - http
-      - https
-    preserve_host: false
-    protocols:
-    - http
-    - https
-    regex_priority: 0
-    request_buffering: true
-    response_buffering: true
-    strip_path: true
-  write_timeout: 60000
 upstreams:
-- algorithm: round-robin
-  hash_fallback: none
-  hash_on: none
-  hash_on_cookie_path: /
-  healthchecks:
+- healthchecks:
     active:
       concurrency: 10
       healthy:
@@ -1703,8 +656,6 @@ upstreams:
         timeouts: 0
     threshold: 0
   name: httpbin-upstream
-  slots: 10000
   targets:
   - target: httpbin.org:443
     weight: 1
-  use_srv_name: false
