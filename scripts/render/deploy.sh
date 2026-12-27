@@ -27,10 +27,8 @@ mask "$id"
 
 # <database> <tên trong biến DECK_NEON_*> <đường dẫn trên Kong> <env>, mỗi route một dòng
 routes=()
-for env in dev test stg prod; do routes+=("service-feedback FEEDBACK feedback $env"); done
-# Prod chưa có bảng settings
-for env in dev test stg; do routes+=("service-user-setting USER_SETTING user-settings $env"); done
-for env in dev test stg; do
+for env in dev test stg prod; do
+  routes+=("service-feedback FEEDBACK feedback $env" "service-user-setting USER_SETTING user-settings $env")
   for path in answers exams; do routes+=("service-motorbike MOTORBIKE motorbike/$path $env"); done
 done
 
@@ -52,7 +50,7 @@ supabase() {
   local path=$1
   curl -sSf --retry 3 --max-time 30 -H "@$tmp/supabase" "https://api.supabase.com/v1/projects$path"
 }
-for env in dev test stg; do
+for env in dev test stg prod; do
   token_name="SUPABASE_ACCESS_TOKEN_${env^^}"
   token="${!token_name:-$(doppler secrets get "$token_name" --plain)}"
   mask "$token"
@@ -105,7 +103,7 @@ for route in "${routes[@]}"; do
   echo "POST /$env/$path, không có token: HTTP $code"
   [[ "$code" = 40[01] ]] || { echo "::error::/$env/$path chưa tới được Neon"; failed=1; }
 done
-for env in dev test stg; do
+for env in dev test stg prod; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url/$env/auth/settings") || true
   echo "GET /$env/auth/settings: HTTP $code"
   [[ "$code" = 200 ]] || { echo "::error::/$env/auth chưa tới được Supabase"; failed=1; }

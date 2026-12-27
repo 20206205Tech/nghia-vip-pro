@@ -80,6 +80,30 @@ services:
     name: auth-dev
     paths:
     - /dev/auth
+- host: ${{ env "DECK_SUPABASE_HOST_PROD" }}
+  name: auth-prod
+  path: /auth/v1
+  plugins:
+  - config:
+      add:
+        headers:
+        - apikey:${{ env "DECK_SUPABASE_ANON_KEY_PROD" }}
+      remove:
+        headers:
+        - Request-Kong-Secret
+        - apikey
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    - POST
+    name: auth-prod
+    paths:
+    - /prod/auth
 - host: ${{ env "DECK_SUPABASE_HOST_STG" }}
   name: auth-stg
   path: /auth/v1
@@ -261,6 +285,48 @@ services:
           - on_conflict:user_id,question_id
       enabled: true
       name: request-transformer
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_PROD" }}
+  name: motorbike-answers-prod
+  path: /neondb/rest/v1/answers
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-answers-prod-get
+    paths:
+    - /prod/motorbike/answers
+  - methods:
+    - POST
+    name: motorbike-answers-prod-post
+    paths:
+    - /prod/motorbike/answers
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+      enabled: true
+      name: request-transformer
 - host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
   name: motorbike-answers-stg
   path: /neondb/rest/v1/answers
@@ -387,6 +453,48 @@ services:
           - on_conflict:user_id,exam_key
       enabled: true
       name: request-transformer
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_PROD" }}
+  name: motorbike-exams-prod
+  path: /neondb/rest/v1/exam_results
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-exams-prod-get
+    paths:
+    - /prod/motorbike/exams
+  - methods:
+    - POST
+    name: motorbike-exams-prod-post
+    paths:
+    - /prod/motorbike/exams
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+      enabled: true
+      name: request-transformer
 - host: ${{ env "DECK_NEON_MOTORBIKE_HOST_STG" }}
   name: motorbike-exams-stg
   path: /neondb/rest/v1/exam_results
@@ -495,6 +603,47 @@ services:
     name: user-setting-dev-post
     paths:
     - /dev/user-settings
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+      enabled: true
+      name: request-transformer
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_PROD" }}
+  name: user-setting-prod
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    name: user-setting-prod-get
+    paths:
+    - /prod/user-settings
+  - methods:
+    - POST
+    name: user-setting-prod-post
+    paths:
+    - /prod/user-settings
     plugins:
     - config:
         add:
