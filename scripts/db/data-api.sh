@@ -7,7 +7,7 @@
 # Cần: jq, NEON_API_KEY và SUPABASE_ACCESS_TOKEN_<ENV> (không có thì lấy từ Doppler).
 set -euo pipefail
 db="${1:?Thiếu database}" env="${2:?Thiếu env}" command="${3:?Thiếu lệnh}"
-case "$env" in dev|test|stg|prod) ;; *) echo "env phải là dev, test, stg, prod" >&2; exit 1 ;; esac
+case "$env" in localhost|dev|stg|prod) ;; *) echo "env phải là localhost, dev, stg, prod" >&2; exit 1 ;; esac
 case "$command" in enable|refresh) ;; *) echo "Lệnh phải là enable, refresh" >&2; exit 1 ;; esac
 source scripts/db/neon.sh
 

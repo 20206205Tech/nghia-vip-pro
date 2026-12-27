@@ -34,8 +34,8 @@ provider "supabase" {
   access_token = var.SUPABASE_ACCESS_TOKEN_PROD
 }
 
-# ===== TEST (tài khoản A) =====
+# ===== LOCALHOST (tài khoản A) =====
 provider "supabase" {
-  alias        = "test"
-  access_token = var.SUPABASE_ACCESS_TOKEN_TEST
+  alias        = "localhost"
+  access_token = var.SUPABASE_ACCESS_TOKEN_LOCALHOST
 }

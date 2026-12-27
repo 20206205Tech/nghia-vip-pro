@@ -80,6 +80,30 @@ services:
     name: auth-dev
     paths:
     - /dev/auth
+- host: ${{ env "DECK_SUPABASE_HOST_LOCALHOST" }}
+  name: auth-localhost
+  path: /auth/v1
+  plugins:
+  - config:
+      add:
+        headers:
+        - apikey:${{ env "DECK_SUPABASE_ANON_KEY_LOCALHOST" }}
+      remove:
+        headers:
+        - Request-Kong-Secret
+        - apikey
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    - POST
+    name: auth-localhost
+    paths:
+    - /localhost/auth
 - host: ${{ env "DECK_SUPABASE_HOST_STG" }}
   name: auth-stg
   path: /auth/v1
@@ -104,30 +128,6 @@ services:
     name: auth-stg
     paths:
     - /stg/auth
-- host: ${{ env "DECK_SUPABASE_HOST_TEST" }}
-  name: auth-test
-  path: /auth/v1
-  plugins:
-  - config:
-      add:
-        headers:
-        - apikey:${{ env "DECK_SUPABASE_ANON_KEY_TEST" }}
-      remove:
-        headers:
-        - Request-Kong-Secret
-        - apikey
-    enabled: true
-    name: request-transformer
-  port: 443
-  protocol: https
-  routes:
-  - methods:
-    - GET
-    - OPTIONS
-    - POST
-    name: auth-test
-    paths:
-    - /test/auth
 - host: ${{ env "DECK_NEON_FEEDBACK_HOST_DEV" }}
   name: feedback-dev
   path: /neondb/rest/v1/feedback
@@ -147,6 +147,25 @@ services:
     name: feedback-dev
     paths:
     - /dev/feedback
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_LOCALHOST" }}
+  name: feedback-localhost
+  path: /neondb/rest/v1/feedback
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - OPTIONS
+    - POST
+    name: feedback-localhost
+    paths:
+    - /localhost/feedback
 - host: ${{ env "DECK_NEON_FEEDBACK_HOST_PROD" }}
   name: feedback-prod
   path: /neondb/rest/v1/feedback
@@ -185,25 +204,6 @@ services:
     name: feedback-stg
     paths:
     - /stg/feedback
-- host: ${{ env "DECK_NEON_FEEDBACK_HOST_TEST" }}
-  name: feedback-test
-  path: /neondb/rest/v1/feedback
-  plugins:
-  - config:
-      remove:
-        headers:
-        - Request-Kong-Secret
-    enabled: true
-    name: request-transformer
-  port: 443
-  protocol: https
-  routes:
-  - methods:
-    - OPTIONS
-    - POST
-    name: feedback-test
-    paths:
-    - /test/feedback
 - host: httpbin-upstream
   name: httpbin
   plugins:
@@ -244,6 +244,48 @@ services:
     name: motorbike-answers-dev-post
     paths:
     - /dev/motorbike/answers
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+      enabled: true
+      name: request-transformer
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_LOCALHOST" }}
+  name: motorbike-answers-localhost
+  path: /neondb/rest/v1/answers
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-answers-localhost-get
+    paths:
+    - /localhost/motorbike/answers
+  - methods:
+    - POST
+    name: motorbike-answers-localhost-post
+    paths:
+    - /localhost/motorbike/answers
     plugins:
     - config:
         add:
@@ -303,48 +345,6 @@ services:
           - on_conflict:user_id,question_id
       enabled: true
       name: request-transformer
-- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
-  name: motorbike-answers-test
-  path: /neondb/rest/v1/answers
-  plugins:
-  - config:
-      remove:
-        headers:
-        - Request-Kong-Secret
-    enabled: true
-    name: request-transformer
-  port: 443
-  protocol: https
-  routes:
-  - methods:
-    - DELETE
-    - GET
-    - OPTIONS
-    name: motorbike-answers-test-get
-    paths:
-    - /test/motorbike/answers
-  - methods:
-    - POST
-    name: motorbike-answers-test-post
-    paths:
-    - /test/motorbike/answers
-    plugins:
-    - config:
-        add:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,question_id
-        remove:
-          headers:
-          - Request-Kong-Secret
-        replace:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,question_id
-      enabled: true
-      name: request-transformer
 - host: ${{ env "DECK_NEON_MOTORBIKE_HOST_DEV" }}
   name: motorbike-exams-dev
   path: /neondb/rest/v1/exam_results
@@ -370,6 +370,48 @@ services:
     name: motorbike-exams-dev-post
     paths:
     - /dev/motorbike/exams
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+      enabled: true
+      name: request-transformer
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_LOCALHOST" }}
+  name: motorbike-exams-localhost
+  path: /neondb/rest/v1/exam_results
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-exams-localhost-get
+    paths:
+    - /localhost/motorbike/exams
+  - methods:
+    - POST
+    name: motorbike-exams-localhost-post
+    paths:
+    - /localhost/motorbike/exams
     plugins:
     - config:
         add:
@@ -429,48 +471,6 @@ services:
           - on_conflict:user_id,exam_key
       enabled: true
       name: request-transformer
-- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_TEST" }}
-  name: motorbike-exams-test
-  path: /neondb/rest/v1/exam_results
-  plugins:
-  - config:
-      remove:
-        headers:
-        - Request-Kong-Secret
-    enabled: true
-    name: request-transformer
-  port: 443
-  protocol: https
-  routes:
-  - methods:
-    - DELETE
-    - GET
-    - OPTIONS
-    name: motorbike-exams-test-get
-    paths:
-    - /test/motorbike/exams
-  - methods:
-    - POST
-    name: motorbike-exams-test-post
-    paths:
-    - /test/motorbike/exams
-    plugins:
-    - config:
-        add:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,exam_key
-        remove:
-          headers:
-          - Request-Kong-Secret
-        replace:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,exam_key
-      enabled: true
-      name: request-transformer
 - host: ${{ env "DECK_NEON_USER_SETTING_HOST_DEV" }}
   name: user-setting-dev
   path: /neondb/rest/v1/settings
@@ -512,6 +512,47 @@ services:
           - on_conflict:user_id,key
       enabled: true
       name: request-transformer
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_LOCALHOST" }}
+  name: user-setting-localhost
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    name: user-setting-localhost-get
+    paths:
+    - /localhost/user-settings
+  - methods:
+    - POST
+    name: user-setting-localhost-post
+    paths:
+    - /localhost/user-settings
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+      enabled: true
+      name: request-transformer
 - host: ${{ env "DECK_NEON_USER_SETTING_HOST_STG" }}
   name: user-setting-stg
   path: /neondb/rest/v1/settings
@@ -536,47 +577,6 @@ services:
     name: user-setting-stg-post
     paths:
     - /stg/user-settings
-    plugins:
-    - config:
-        add:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,key
-        remove:
-          headers:
-          - Request-Kong-Secret
-        replace:
-          headers:
-          - Prefer:resolution=merge-duplicates
-          querystring:
-          - on_conflict:user_id,key
-      enabled: true
-      name: request-transformer
-- host: ${{ env "DECK_NEON_USER_SETTING_HOST_TEST" }}
-  name: user-setting-test
-  path: /neondb/rest/v1/settings
-  plugins:
-  - config:
-      remove:
-        headers:
-        - Request-Kong-Secret
-    enabled: true
-    name: request-transformer
-  port: 443
-  protocol: https
-  routes:
-  - methods:
-    - GET
-    - OPTIONS
-    name: user-setting-test-get
-    paths:
-    - /test/user-settings
-  - methods:
-    - POST
-    name: user-setting-test-post
-    paths:
-    - /test/user-settings
     plugins:
     - config:
         add:

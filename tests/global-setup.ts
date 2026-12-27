@@ -8,7 +8,7 @@
 //  - localStorage `sb-<ref>-auth-token` (@supabase/supabase-js trên trình duyệt)
 //  - cookie `sb-<ref>-auth-token` dạng "base64-..." chia chunk (@supabase/ssr)
 //
-// KHÔNG BAO GIỜ chạy trên prod: E2E_ENV bắt buộc và chỉ nhận dev, stg, test.
+// KHÔNG BAO GIỜ chạy trên prod: E2E_ENV bắt buộc và chỉ nhận localhost, dev, stg.
 //
 // Biến môi trường cần có (CI lấy từ Doppler, local để trong tests/.env):
 //   E2E_ENV, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, E2E_USER_PASSWORD, E2E_APP_URL

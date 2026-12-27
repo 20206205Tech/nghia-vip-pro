@@ -45,7 +45,7 @@ jobs:
             echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          for env in dev stg test prod; do
+          for env in localhost dev stg prod; do
             token=$(doppler secrets get "SUPABASE_ACCESS_TOKEN_${env^^}" --plain 2>/dev/null || true)
             [ -n "$token" ] || { fail "$env: không lấy được SUPABASE_ACCESS_TOKEN_${env^^} từ Doppler"; continue; }
             echo "::add-mask::$token"

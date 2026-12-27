@@ -131,46 +131,46 @@ variable "SMTP_PASSWORD_PROD" {
   sensitive   = true
 }
 
-# ===== TEST (tài khoản A) — nghia-vip-test =====
+# ===== LOCALHOST (tài khoản A) — nghia-vip-localhost =====
 
-variable "SUPABASE_ACCESS_TOKEN_TEST" {
+variable "SUPABASE_ACCESS_TOKEN_LOCALHOST" {
   type        = string
-  description = "Personal Access Token của tài khoản Supabase chứa project test"
+  description = "Personal Access Token của tài khoản Supabase chứa project localhost"
   sensitive   = true
 }
 
-variable "SUPABASE_ORGANIZATION_ID_TEST" {
+variable "SUPABASE_ORGANIZATION_ID_LOCALHOST" {
   type        = string
-  description = "ID organization Supabase chứa project test"
+  description = "ID organization Supabase chứa project localhost"
 }
 
-variable "SUPABASE_DB_PASSWORD_TEST" {
+variable "SUPABASE_DB_PASSWORD_LOCALHOST" {
   type        = string
-  description = "Mật khẩu database của project test"
+  description = "Mật khẩu database của project localhost"
   sensitive   = true
 }
 
-variable "GOOGLE_CLIENT_ID_TEST" {
+variable "GOOGLE_CLIENT_ID_LOCALHOST" {
   type        = string
   description = "Google OAuth Client ID (GCP nghia-vip-test)"
   sensitive   = true
 }
 
-variable "GOOGLE_CLIENT_SECRET_TEST" {
+variable "GOOGLE_CLIENT_SECRET_LOCALHOST" {
   type        = string
   description = "Google OAuth Client Secret (GCP nghia-vip-test)"
   sensitive   = true
 }
 
-variable "SMTP_USERNAME_TEST" {
+variable "SMTP_USERNAME_LOCALHOST" {
   type        = string
-  description = "Tên đăng nhập SMTP gửi email Auth của test"
+  description = "Tên đăng nhập SMTP gửi email Auth của localhost"
   sensitive   = true
 }
 
-variable "SMTP_PASSWORD_TEST" {
+variable "SMTP_PASSWORD_LOCALHOST" {
   type        = string
-  description = "Mật khẩu SMTP (App Password) của test"
+  description = "Mật khẩu SMTP (App Password) của localhost"
   sensitive   = true
 }
 
