@@ -83,7 +83,7 @@ module "prod" {
   database_password = var.SUPABASE_DB_PASSWORD_PROD
 
   site_url     = "https://20206205.tech/auth/callback"
-  allowed_uris = [local.default_callback]
+  allowed_uris = [local.default_callback, local.motorbike_url]
 
   anonymous_sign_ins = true
 
