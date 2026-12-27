@@ -69,3 +69,4 @@
 2026_12_26_20_01_10: Rút gọn cấu hình Kong, chỉ ghi giá trị khác mặc định
 2026_12_26_21_45_13: Sửa tiêu đề thư xác nhận và đặt lại mật khẩu sang tiếng Việt (sai tên khoá Supabase)
 2026_12_26_21_52_54: Tự động thử đăng ký bằng email trên dev, đọc thư xác nhận từ Gmail gửi thư
+2026_12_27_00_02_25: Tách cấu hình Kong thành mỗi API một file, tự ghép lại cho Kong; PR cho xem trước thay đổi trên Kong

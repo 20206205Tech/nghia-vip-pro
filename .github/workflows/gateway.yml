@@ -10,6 +10,20 @@ permissions:
   contents: read
 
 jobs:
+  # Giống terraform plan: PR này thêm, sửa, xoá gì trên Kong so với main. Xem ở trang Summary của lần chạy
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # HEAD là bản đã trộn với main, HEAD^1 là main
+      - run: |
+          git show HEAD^1:gateway/kong.yaml > "$RUNNER_TEMP/main.yaml"
+          bash gateway/gateway.sh plan "$RUNNER_TEMP/main.yaml" | tee "$RUNNER_TEMP/plan.txt"
+          { echo '### Thay đổi trên Kong so với main'; echo '```diff'; cat "$RUNNER_TEMP/plan.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash # có pipefail
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10

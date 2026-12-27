@@ -1,0 +1,57 @@
+# Áp dụng cho mọi API: chặn bot, cors (web nào được gọi: origins), giới hạn số lần gọi, dung lượng gửi lên.
+plugins:
+- config:
+    deny:
+    - Assetnote
+    - python-httpx
+    - CMS-Checker
+    - BadBot/1.0
+    - .*Scrapy.*
+  enabled: true
+  name: bot-detection
+- config:
+    echo_downstream: true
+    header_name: request-id
+  enabled: true
+  name: correlation-id
+- config:
+    headers:
+    - Authorization
+    - Content-Type
+    max_age: 3600
+    methods:
+    - GET
+    - POST
+    - DELETE
+    origins:
+    - https://motorbike-ten.vercel.app
+    - http://localhost:3000
+  enabled: true
+  name: cors
+- config:
+    minute: 300
+  enabled: true
+  name: rate-limiting
+- config:
+    allowed_payload_size: 10
+  enabled: true
+  name: request-size-limiting
+- config:
+    add:
+      headers:
+      - Request-Kong-Secret:${{ env "DECK_REQUEST_KONG_SECRET" }}
+    remove:
+      headers:
+      - Request-Kong-Secret
+  enabled: true
+  name: request-transformer
+routes:
+- name: block-favicon
+  paths:
+  - /favicon.ico
+  plugins:
+  - config:
+      message: No favicon
+      status_code: 200
+    enabled: true
+    name: request-termination

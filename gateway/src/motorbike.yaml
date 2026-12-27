@@ -1,0 +1,88 @@
+# Tiến độ ôn thi A1: đi tới Neon Data API. POST lưu hoặc ghi đè.
+# envs: dev stg test
+services:
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_<ENV>" }}
+  name: motorbike-answers-<env>
+  path: /neondb/rest/v1/answers
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-answers-<env>-get
+    paths:
+    - /<env>/motorbike/answers
+  - methods:
+    - POST
+    name: motorbike-answers-<env>-post
+    paths:
+    - /<env>/motorbike/answers
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,question_id
+      enabled: true
+      name: request-transformer
+
+- host: ${{ env "DECK_NEON_MOTORBIKE_HOST_<ENV>" }}
+  name: motorbike-exams-<env>
+  path: /neondb/rest/v1/exam_results
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - DELETE
+    - GET
+    - OPTIONS
+    name: motorbike-exams-<env>-get
+    paths:
+    - /<env>/motorbike/exams
+  - methods:
+    - POST
+    name: motorbike-exams-<env>-post
+    paths:
+    - /<env>/motorbike/exams
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,exam_key
+      enabled: true
+      name: request-transformer
