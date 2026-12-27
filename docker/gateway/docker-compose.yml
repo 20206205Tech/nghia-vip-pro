@@ -1,4 +1,4 @@
-# Kong tạm trên máy để soạn gateway/kong.yaml. Dùng qua gateway/gateway.sh, không chạy trực tiếp.
+# Kong tạm trên máy để thử cấu hình trước khi viết vào gateway/src. Dùng qua gateway/gateway.sh, không chạy trực tiếp.
 # Không phải Kong thật: database nằm trong RAM, tắt là mất. Cổng chỉ mở trên localhost.
 name: gateway-local
 

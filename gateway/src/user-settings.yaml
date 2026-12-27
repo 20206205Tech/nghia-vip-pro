@@ -1,0 +1,44 @@
+# Cài đặt của user: đi tới Neon Data API. POST lưu hoặc ghi đè.
+# envs: dev stg test
+services:
+- host: ${{ env "DECK_NEON_USER_SETTING_HOST_<ENV>" }}
+  name: user-setting-<env>
+  path: /neondb/rest/v1/settings
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    name: user-setting-<env>-get
+    paths:
+    - /<env>/user-settings
+  - methods:
+    - POST
+    name: user-setting-<env>-post
+    paths:
+    - /<env>/user-settings
+    plugins:
+    - config:
+        add:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+        remove:
+          headers:
+          - Request-Kong-Secret
+        replace:
+          headers:
+          - Prefer:resolution=merge-duplicates
+          querystring:
+          - on_conflict:user_id,key
+      enabled: true
+      name: request-transformer

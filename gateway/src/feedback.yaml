@@ -1,0 +1,22 @@
+# Góp ý: chỉ gửi, đi tới Neon Data API.
+# envs: dev stg test prod
+services:
+- host: ${{ env "DECK_NEON_FEEDBACK_HOST_<ENV>" }}
+  name: feedback-<env>
+  path: /neondb/rest/v1/feedback
+  plugins:
+  - config:
+      remove:
+        headers:
+        - Request-Kong-Secret
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - OPTIONS
+    - POST
+    name: feedback-<env>
+    paths:
+    - /<env>/feedback

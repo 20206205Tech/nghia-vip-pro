@@ -1,0 +1,27 @@
+# Đăng nhập: đi tới Supabase Auth, Kong tự thêm khoá anon.
+# envs: dev stg test
+services:
+- host: ${{ env "DECK_SUPABASE_HOST_<ENV>" }}
+  name: auth-<env>
+  path: /auth/v1
+  plugins:
+  - config:
+      add:
+        headers:
+        - apikey:${{ env "DECK_SUPABASE_ANON_KEY_<ENV>" }}
+      remove:
+        headers:
+        - Request-Kong-Secret
+        - apikey
+    enabled: true
+    name: request-transformer
+  port: 443
+  protocol: https
+  routes:
+  - methods:
+    - GET
+    - OPTIONS
+    - POST
+    name: auth-<env>
+    paths:
+    - /<env>/auth
