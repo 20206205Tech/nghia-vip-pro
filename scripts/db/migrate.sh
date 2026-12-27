@@ -7,7 +7,7 @@
 # Cần: dbmate, jq, NEON_API_KEY (không có thì lấy từ Doppler).
 set -euo pipefail
 db="${1:?Thiếu database}" env="${2:?Thiếu env}" command="${3:?Thiếu lệnh}"
-case "$env" in dev|test|stg|prod) ;; *) echo "env phải là dev, test, stg, prod" >&2; exit 1 ;; esac
+case "$env" in localhost|dev|stg|prod) ;; *) echo "env phải là localhost, dev, stg, prod" >&2; exit 1 ;; esac
 case "$command" in status|migrate|rollback) ;; *) echo "Lệnh phải là status, migrate, rollback" >&2; exit 1 ;; esac
 dir="database/migrations/$db"
 [[ -d "$dir" ]] || { echo "Không có $dir" >&2; exit 1; }

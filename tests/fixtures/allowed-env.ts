@@ -1,5 +1,5 @@
 // Môi trường được phép chạy test (tạo user, ghi dữ liệu). prod không bao giờ nằm trong danh sách này.
-export const ALLOWED_E2E_ENVS = ['dev', 'stg', 'test'] as const;
+export const ALLOWED_E2E_ENVS = ['localhost', 'dev', 'stg'] as const;
 
 export function assertNotProd(): string {
   const env = (process.env.E2E_ENV ?? '').trim().toLowerCase();

@@ -17,18 +17,18 @@ variable "projects" {
   type        = list(string)
   description = "Danh sách tên các project Neon cần tạo"
   default = [
+    "service-feedback-localhost",
     "service-feedback-dev",
-    "service-feedback-test",
     "service-feedback-stg",
     "service-feedback-prod",
 
+    "service-user-setting-localhost",
     "service-user-setting-dev",
-    "service-user-setting-test",
     "service-user-setting-stg",
     "service-user-setting-prod",
 
+    "service-motorbike-localhost",
     "service-motorbike-dev",
-    "service-motorbike-test",
     "service-motorbike-stg",
     "service-motorbike-prod",
   ]

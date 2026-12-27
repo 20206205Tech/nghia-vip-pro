@@ -5,9 +5,9 @@
 #
 # Phân bổ tài khoản (Free: mỗi tài khoản tối đa 2 project đang chạy):
 #   Tài khoản B: dev, stg
-#   Tài khoản A: prod, test
+#   Tài khoản A: prod, localhost
 # Hai môi trường cùng tài khoản thì đặt token/org giống nhau trong Doppler.
-# Tên project trùng GCP project: nghia-vip-<env>.
+# Tên project trùng GCP project: nghia-vip-<env> (riêng localhost dùng GCP project nghia-vip-test).
 # =============================================================================
 
 locals {
@@ -21,6 +21,30 @@ locals {
     admin_email = var.SMTP_ADMIN_EMAIL
     sender_name = var.SMTP_SENDER_NAME
   }
+}
+
+# ===== LOCALHOST (tài khoản A) =====
+# Chức năng mới làm ở đây trước, rồi mới tới dev, stg, prod. CI cũng dùng (app chạy localhost trên runner)
+module "localhost" {
+  source    = "./modules/project"
+  providers = { supabase = supabase.localhost }
+
+  name              = "nghia-vip-localhost"
+  organization_id   = var.SUPABASE_ORGANIZATION_ID_LOCALHOST
+  database_password = var.SUPABASE_DB_PASSWORD_LOCALHOST
+
+  site_url     = local.local_callback
+  allowed_uris = [local.default_callback]
+
+  google_client_id     = var.GOOGLE_CLIENT_ID_LOCALHOST
+  google_client_secret = var.GOOGLE_CLIENT_SECRET_LOCALHOST
+
+  anonymous_sign_ins = true
+
+  smtp = merge(local.smtp_common, {
+    username = var.SMTP_USERNAME_LOCALHOST
+    password = var.SMTP_PASSWORD_LOCALHOST
+  })
 }
 
 # ===== DEV (tài khoản B) =====
@@ -93,29 +117,5 @@ module "prod" {
   smtp = merge(local.smtp_common, {
     username = var.SMTP_USERNAME_PROD
     password = var.SMTP_PASSWORD_PROD
-  })
-}
-
-# ===== TEST (tài khoản A) =====
-# Dùng cho CI (app chạy localhost trên runner)
-module "test" {
-  source    = "./modules/project"
-  providers = { supabase = supabase.test }
-
-  name              = "nghia-vip-test"
-  organization_id   = var.SUPABASE_ORGANIZATION_ID_TEST
-  database_password = var.SUPABASE_DB_PASSWORD_TEST
-
-  site_url     = local.local_callback
-  allowed_uris = [local.default_callback]
-
-  google_client_id     = var.GOOGLE_CLIENT_ID_TEST
-  google_client_secret = var.GOOGLE_CLIENT_SECRET_TEST
-
-  anonymous_sign_ins = true
-
-  smtp = merge(local.smtp_common, {
-    username = var.SMTP_USERNAME_TEST
-    password = var.SMTP_PASSWORD_TEST
   })
 }

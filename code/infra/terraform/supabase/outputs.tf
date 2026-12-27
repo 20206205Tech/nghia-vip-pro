@@ -1,9 +1,9 @@
 locals {
   project_refs = {
-    dev  = module.dev.project_ref
-    stg  = module.stg.project_ref
-    prod = module.prod.project_ref
-    test = module.test.project_ref
+    localhost = module.localhost.project_ref
+    dev       = module.dev.project_ref
+    stg       = module.stg.project_ref
+    prod      = module.prod.project_ref
   }
 }
 
@@ -22,10 +22,10 @@ output "api_urls" {
 output "anon_keys" {
   description = "Anon key (public) của các project Supabase theo môi trường"
   value = {
-    dev  = module.dev.anon_key
-    stg  = module.stg.anon_key
-    prod = module.prod.anon_key
-    test = module.test.anon_key
+    localhost = module.localhost.anon_key
+    dev       = module.dev.anon_key
+    stg       = module.stg.anon_key
+    prod      = module.prod.anon_key
   }
   sensitive = true
 }
